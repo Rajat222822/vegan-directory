@@ -1,0 +1,58 @@
+/*
+ * DESIGN TOKENS — the one place to change colours, fonts, radii and spacing.
+ *
+ * Every value here becomes a Tailwind class automatically, e.g.
+ *   --color-brand-600   -> bg-brand-600, text-brand-600, border-brand-600
+ *   --spacing-gutter    -> px-gutter, gap-gutter
+ *   --container-page    -> max-w-page
+ *   --radius-card       -> rounded-card
+ * Change a value here and the whole site updates.
+ */
+@theme {
+  /* Fonts (the font files are loaded in src/app/layout.tsx) */
+  --font-sans: var(--font-body), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+
+  /* Brand: soft green accent */
+  --color-brand-50: #f1f8f3;
+  --color-brand-100: #dfefe4;
+  --color-brand-200: #bfdfc9;
+  --color-brand-300: #93c7a5;
+  --color-brand-500: #4f9a6a;
+  --color-brand-600: #3b7f55;
+  --color-brand-700: #2f6545;
+  --color-brand-800: #264f37;
+
+  /* Text */
+  --color-ink: #1d2721;
+  --color-ink-muted: #56635b;
+  --color-ink-subtle: #7d8981;
+
+  /* Backgrounds and lines */
+  --color-surface: #ffffff;
+  --color-surface-muted: #f7f9f7;
+  --color-line: #e3e9e4;
+
+  /* Vegan badge colours, one per verification level */
+  --color-badge-certified: #2f6545;
+  --color-badge-certified-bg: #dfefe4;
+  --color-badge-declared: #4a5d2a;
+  --color-badge-declared-bg: #eef3dc;
+  --color-badge-checked: #2c5a66;
+  --color-badge-checked-bg: #e0eff2;
+
+  /* Notices (sample-data banner, drafts) */
+  --color-notice: #7a4b00;
+  --color-notice-bg: #fff4dc;
+
+  /* Shape */
+  --radius-card: 1rem;
+  --radius-pill: 999px;
+  --shadow-card: 0 1px 2px rgb(29 39 33 / 0.04), 0 4px 16px rgb(29 39 33 / 0.05);
+
+  /* Layout and spacing */
+  --container-page: 72rem;
+  --container-prose: 42rem;
+  --spacing-gutter: 1rem;
+  --spacing-section: 3.5rem;
+}
