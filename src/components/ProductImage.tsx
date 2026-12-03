@@ -2,7 +2,7 @@ import { LeafMark } from "./Header";
 
 /**
  * Product image with alt text. Plain <img> is used because brand images can come
- * from any domain. Shows a neutral placeholder when there is no image
+ * from any domain. Shows a quiet placeholder when there is no image
  * (we only show images we have permission for).
  */
 export function ProductImage({
@@ -21,10 +21,9 @@ export function ProductImage({
       <div
         role="img"
         aria-label={`${alt} (image coming soon)`}
-        className={`flex aspect-square w-full flex-col items-center justify-center gap-2 bg-surface-muted text-ink-subtle ${className}`}
+        className={`flex aspect-[4/5] w-full items-center justify-center bg-gradient-to-br from-surface-tint via-surface-muted to-brand-100 ${className}`}
       >
-        <LeafMark className="h-10 w-10 opacity-60" />
-        <span className="text-xs">Image coming soon</span>
+        <LeafMark className="h-10 w-10 opacity-30" />
       </div>
     );
   }
@@ -35,7 +34,7 @@ export function ProductImage({
       alt={alt}
       loading={priority ? "eager" : "lazy"}
       fetchPriority={priority ? "high" : undefined}
-      className={`aspect-square w-full bg-surface-muted object-cover ${className}`}
+      className={`aspect-[4/5] w-full bg-surface-muted object-cover ${className}`}
     />
   );
 }

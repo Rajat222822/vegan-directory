@@ -40,7 +40,7 @@ export default async function GuidesIndex() {
         <ul className="mt-10 grid gap-5 md:grid-cols-2">
           {sorted.map((g) => (
             <li key={g.id} className="relative rounded-card border border-line p-6 shadow-card hover:border-brand-300">
-              <h2 className="text-lg font-semibold">
+              <h2 className="text-lg font-normal">
                 <Link href={`/guides/${g.slug}`} className="after:absolute after:inset-0 hover:text-brand-700">
                   {g.title}
                 </Link>

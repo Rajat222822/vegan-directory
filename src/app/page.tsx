@@ -29,37 +29,32 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 const LEVELS: VerificationLevel[] = ["certified", "brand_declared", "checked_by_us"];
-const EXAMPLE_SEARCHES = ["a cork wallet", "bag under 3000", "certified sneakers", "organic cotton", "belts", "skincare"];
+const POPULAR = ["Cork wallets", "Bags under 3000", "Certified sneakers", "Organic cotton", "Skincare"];
 
 const BUDGETS = [
   { label: "Under ₹500", href: searchHref({ max: 500 }), test: (n: number) => n <= 500 },
   { label: "Under ₹1,000", href: searchHref({ max: 1000 }), test: (n: number) => n <= 1000 },
   { label: "Under ₹2,500", href: searchHref({ max: 2500 }), test: (n: number) => n <= 2500 },
   { label: "Under ₹5,000", href: searchHref({ max: 5000 }), test: (n: number) => n <= 5000 },
-  { label: "₹5,000 and above", href: searchHref({ min: 5000 }), test: (n: number) => n >= 5000 },
+  { label: "₹5,000+", href: searchHref({ min: 5000 }), test: (n: number) => n >= 5000 },
 ];
 
-function Row({ id, title, href, items }: { id: string; title: string; href: string; items: ProductView[] }) {
+const plural = (n: number) => `${n} ${n === 1 ? "product" : "products"}`;
+
+function Eyebrow({ children }: { children: React.ReactNode }) {
+  return <p className="mb-2 text-[11px] uppercase tracking-[0.18em] text-ink-subtle">{children}</p>;
+}
+
+function Row({ id, title, eyebrow, href, items }: { id: string; title: string; eyebrow?: string; href: string; items: ProductView[] }) {
   if (!items.length) return null;
   return (
-    <ScrollSection id={id} title={title} seeAllHref={href}>
+    <ScrollSection id={id} title={title} eyebrow={eyebrow} seeAllHref={href}>
       {items.slice(0, 10).map((p) => (
-        <li key={p.id} className="w-44 shrink-0 snap-start sm:w-56">
+        <li key={p.id} className="w-[44vw] max-w-60 shrink-0 snap-start sm:w-60">
           <ProductCard product={p} />
         </li>
       ))}
     </ScrollSection>
-  );
-}
-
-function FeatureTile({ href, title, note, tone }: { href: string; title: string; note: string; tone: string }) {
-  return (
-    <Link href={href} className={`group relative flex min-h-48 flex-col justify-end overflow-hidden rounded-card p-6 text-white no-underline shadow-card ${tone}`}>
-      <LeafMark className="absolute right-5 top-5 h-12 w-12 !text-white/30" />
-      <h3 className="text-2xl font-semibold text-white">{title}</h3>
-      <p className="mt-1 text-sm text-white/85">{note}</p>
-      <span className="mt-3 text-sm font-medium underline-offset-4 group-hover:underline">Browse →</span>
-    </Link>
   );
 }
 
@@ -77,55 +72,55 @@ export default async function HomePage() {
   const materials = new Map<string, string>();
   for (const p of products) if (p.material) materials.set(slugify(p.material), p.material);
   const brandsWithProducts = catalog.brands.filter((b) => products.some((p) => p.brand.id === b.id));
+  const browseCategories = catalog.categories
+    .filter((c) => c.parent_id)
+    .concat(tops.filter((t) => childCategories(catalog, t).length === 0));
+  const pathOf = (c: (typeof catalog.categories)[number]) => {
+    const parent = c.parent_id ? catalog.categories.find((x) => x.id === c.parent_id) : null;
+    return parent ? `/c/${parent.slug}/${c.slug}` : `/c/${c.slug}`;
+  };
 
   const exploreRows = [
-    {
-      label: "By category",
-      links: catalog.categories.map((c) => {
-        const parent = c.parent_id ? catalog.categories.find((x) => x.id === c.parent_id) : null;
-        return { href: parent ? `/c/${parent.slug}/${c.slug}` : `/c/${c.slug}`, label: c.name };
-      }),
-    },
-    { label: "By verification level", links: LEVELS.map((l) => ({ href: searchHref({ level: l }), label: LEVEL_LABEL[l] })) },
-    { label: "By budget", links: BUDGETS.map((b) => ({ href: b.href, label: b.label })) },
-    { label: "By material", links: [...materials].map(([slug, label]) => ({ href: searchHref({ material: slug }), label })) },
-    { label: "By brand", links: brandsWithProducts.map((b) => ({ href: `/brand/${b.slug}`, label: b.name })) },
+    { label: "Category", links: catalog.categories.map((c) => ({ href: pathOf(c), label: c.name })) },
+    { label: "Verification", links: LEVELS.map((l) => ({ href: searchHref({ level: l }), label: LEVEL_LABEL[l] })) },
+    { label: "Budget", links: BUDGETS.map((b) => ({ href: b.href, label: b.label })) },
+    { label: "Material", links: [...materials].map(([slug, label]) => ({ href: searchHref({ material: slug }), label })) },
+    { label: "Brand", links: brandsWithProducts.map((b) => ({ href: `/brand/${b.slug}`, label: b.name })) },
   ].filter((r) => r.links.length > 0);
 
-  const quick = [
-    { href: "/guides", label: "Buying guides" },
-    { href: "/how-we-verify", label: "How we verify" },
-    { href: "/search", label: "All products" },
-    { href: "/list-your-brand", label: "For brands" },
-    { href: "/about", label: "About" },
+  const features = [
+    { href: searchHref({ sort: "new" }), kicker: "Just in", title: "Newly verified", note: plural(products.length), tone: "from-surface-tint to-brand-100" },
+    { href: searchHref({ level: "certified" }), kicker: "Highest trust", title: "Certified vegan", note: plural(certified.length), tone: "from-brand-100 to-brand-200" },
+    {
+      href: searchHref({ max: 1000 }),
+      kicker: "Small budgets",
+      title: "Under ₹1,000",
+      note: `${plural(under1000.length)}${cheapest ? ` · from ${cheapest}` : ""}`,
+      tone: "from-surface-muted to-surface-tint",
+    },
   ];
 
   return (
     <>
-      {/* 1. Hero with search */}
-      <section className="bg-gradient-to-b from-brand-50 to-surface">
-        <Container className="flex flex-col items-center py-12 text-center sm:py-20">
-          <p className="inline-flex items-center gap-2 rounded-pill border border-brand-200 bg-surface px-4 py-1.5 text-sm font-medium text-brand-700">
-            <LeafMark className="h-4 w-4" /> Verified vegan finder
+      {/* Hero */}
+      <section>
+        <Container className="flex flex-col items-center pb-16 pt-16 text-center sm:pb-24 sm:pt-28">
+          <Eyebrow>Vegan directory · India</Eyebrow>
+          <h1 className="max-w-4xl text-[2.6rem] leading-[1.05] sm:text-7xl">
+            Vegan, <em className="text-brand-700">verified</em>,
+            <br className="hidden sm:block" /> one product at a time.
+          </h1>
+          <p className="mt-6 max-w-lg text-base leading-relaxed text-ink-muted sm:text-lg">
+            Fashion, accessories and beauty from Indian brands. Every listing shows how we know it is vegan, and when we last checked.
           </p>
-          <h1 className="mt-6 max-w-3xl text-4xl font-semibold sm:text-6xl">What are you looking for today?</h1>
-          <p className="mt-4 max-w-xl text-lg text-ink-muted">
-            Search vegan fashion, accessories and beauty from Indian brands. Every product shows how we know it is vegan.
-          </p>
-          <div className="mt-8 w-full max-w-2xl">
+          <div className="mt-10 w-full max-w-xl">
             <SearchBox large />
           </div>
-          <p className="mt-4 text-sm text-ink-muted">
-            Prefer to browse?{" "}
-            <Link href="/search" className="font-medium text-brand-700 underline">
-              See all products →
-            </Link>
-          </p>
-          <ul className="mt-6 flex max-w-3xl flex-wrap justify-center gap-2">
-            {EXAMPLE_SEARCHES.map((q) => (
+          <ul className="mt-6 flex flex-wrap justify-center gap-x-5 gap-y-2 text-sm text-ink-muted">
+            <li className="text-ink-subtle">Popular:</li>
+            {POPULAR.map((q) => (
               <li key={q}>
-                <Link href={searchHref({ q })} className="inline-block rounded-pill border border-line bg-surface px-4 py-2 text-sm text-ink-muted hover:border-brand-300">
-                  <span aria-hidden="true" className="mr-1.5 text-brand-600">✦</span>
+                <Link href={searchHref({ q: q.toLowerCase() })} className="underline-offset-4 transition hover:text-ink hover:underline">
                   {q}
                 </Link>
               </li>
@@ -134,83 +129,76 @@ export default async function HomePage() {
         </Container>
       </section>
 
-      {/* 2. Three feature tiles */}
+      {/* Featured collections */}
       <Container>
-        <ul className="grid gap-4 md:grid-cols-3">
-          <li>
-            <FeatureTile href={searchHref({ sort: "new" })} title="Newly verified" note={`${products.length} products, latest checks first`} tone="bg-brand-700" />
-          </li>
-          <li>
-            <FeatureTile href={searchHref({ level: "certified" })} title="Certified vegan" note={`${certified.length} products with third-party certification`} tone="bg-brand-800" />
-          </li>
-          <li>
-            <FeatureTile
-              href={searchHref({ max: 1000 })}
-              title="Under ₹1,000"
-              note={`${under1000.length} products${cheapest ? ` from ${cheapest}` : ""}`}
-              tone="bg-brand-600"
-            />
-          </li>
-        </ul>
-        <ul className="mt-6 flex flex-wrap items-center gap-2 text-sm">
-          <li className="mr-1 text-brand-700">quick links</li>
-          {quick.map((l) => (
-            <li key={l.href}>
-              <Link href={l.href} className="inline-block rounded-lg border border-line px-3 py-1.5 hover:border-brand-300 hover:bg-brand-50">
-                {l.label}
+        <ul className="grid gap-4 md:grid-cols-3 md:gap-6">
+          {features.map((f) => (
+            <li key={f.title}>
+              <Link
+                href={f.href}
+                className={`group relative flex h-56 flex-col justify-between overflow-hidden rounded-card bg-gradient-to-br p-7 no-underline sm:h-72 ${f.tone}`}
+              >
+                <LeafMark className="absolute -bottom-6 -right-6 h-40 w-40 opacity-[0.08] transition duration-500 group-hover:rotate-6" />
+                <span className="text-[11px] uppercase tracking-[0.18em] text-ink-muted">{f.kicker}</span>
+                <span>
+                  <span className="block font-display text-3xl text-ink sm:text-4xl">{f.title}</span>
+                  <span className="mt-2 flex items-center justify-between text-sm text-ink-muted">
+                    {f.note}
+                    <span aria-hidden="true" className="transition group-hover:translate-x-1">
+                      →
+                    </span>
+                  </span>
+                </span>
               </Link>
             </li>
           ))}
         </ul>
       </Container>
 
-      {/* 3. Shop by category (arch tiles) */}
-      <Container>
-        <ScrollSection id="cat-heading" title="Shop by category">
-          {catalog.categories
-            .filter((c) => c.parent_id)
-            .concat(tops.filter((t) => childCategories(catalog, t).length === 0))
-            .map((c) => {
-              const parent = c.parent_id ? catalog.categories.find((x) => x.id === c.parent_id) : null;
-              const items = productsInCategory(catalog, c);
-              const img = items.find((p) => p.image_url)?.image_url;
-              return (
-                <li key={c.id} className="w-36 shrink-0 snap-start sm:w-44">
-                  <Link href={parent ? `/c/${parent.slug}/${c.slug}` : `/c/${c.slug}`} className="group block text-center no-underline">
-                    <div className="flex aspect-[4/5] items-center justify-center overflow-hidden rounded-t-[999px] rounded-b-2xl bg-brand-100 group-hover:bg-brand-200">
-                      {img ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img src={img} alt={`${c.name} products`} loading="lazy" className="h-full w-full object-cover" />
-                      ) : (
-                        <LeafMark className="h-10 w-10 opacity-60" />
-                      )}
-                    </div>
-                    <p className="mt-3 font-medium text-ink">{c.name}</p>
-                    <p className="text-xs text-ink-subtle">
-                      {items.length} {items.length === 1 ? "product" : "products"}
-                    </p>
-                  </Link>
-                </li>
-              );
-            })}
+      {/* Categories */}
+      <Container className="pt-10">
+        <ScrollSection id="cat-heading" eyebrow="Browse" title="Shop by category">
+          {browseCategories.map((c) => {
+            const items = productsInCategory(catalog, c);
+            const img = items.find((p) => p.image_url)?.image_url;
+            return (
+              <li key={c.id} className="w-32 shrink-0 snap-start sm:w-40">
+                <Link href={pathOf(c)} className="group block text-center no-underline">
+                  <div className="flex aspect-[3/4] items-center justify-center overflow-hidden rounded-t-[999px] rounded-b-card bg-gradient-to-b from-surface-tint to-brand-100 transition group-hover:to-brand-200">
+                    {img ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={img} alt={`${c.name} products`} loading="lazy" className="h-full w-full object-cover" />
+                    ) : (
+                      <LeafMark className="h-8 w-8 opacity-30" />
+                    )}
+                  </div>
+                  <p className="mt-4 font-display text-lg text-ink">{c.name}</p>
+                  <p className="text-xs text-ink-subtle">{plural(items.length)}</p>
+                </Link>
+              </li>
+            );
+          })}
         </ScrollSection>
       </Container>
 
-      {/* 4. By budget */}
-      <Section aria-labelledby="budget-heading" className="!py-8">
-        <h2 id="budget-heading" className="text-2xl font-semibold sm:text-3xl">
-          By budget
+      <Container>
+        <Row id="row-new" eyebrow="Fresh checks" title="Newly verified" href={searchHref({ sort: "new" })} items={newest} />
+      </Container>
+
+      {/* Budget */}
+      <Section aria-labelledby="budget-heading" className="!py-12">
+        <Eyebrow>Shop by price</Eyebrow>
+        <h2 id="budget-heading" className="text-3xl sm:text-4xl">
+          Find your budget
         </h2>
-        <ul className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-5">
+        <ul className="mt-8 grid grid-cols-2 gap-px overflow-hidden rounded-card border border-line bg-line md:grid-cols-5">
           {BUDGETS.map((b) => {
             const n = products.filter((p) => p.price_inr !== null && b.test(p.price_inr)).length;
             return (
-              <li key={b.label}>
-                <Link href={b.href} className="block rounded-card border border-line p-4 no-underline shadow-card hover:border-brand-500 sm:p-5">
-                  <p className="font-display text-lg font-semibold text-ink">{b.label}</p>
-                  <p className="mt-1 text-sm text-ink-subtle">
-                    {n} {n === 1 ? "product" : "products"}
-                  </p>
+              <li key={b.label} className="bg-surface last:col-span-2 md:last:col-span-1">
+                <Link href={b.href} className="group block h-full px-5 py-6 no-underline transition hover:bg-surface-muted md:py-8">
+                  <span className="block whitespace-nowrap font-display text-xl text-ink transition group-hover:text-brand-700 sm:text-2xl xl:text-[1.75rem]">{b.label}</span>
+                  <span className="mt-1 block text-sm text-ink-subtle">{plural(n)}</span>
                 </Link>
               </li>
             );
@@ -218,89 +206,90 @@ export default async function HomePage() {
         </ul>
       </Section>
 
-      {/* 5. By verification level (like "for every occasion") */}
-      <Section aria-labelledby="level-heading" className="!py-8">
-        <h2 id="level-heading" className="text-2xl font-semibold sm:text-3xl">
-          By how we verified it
-        </h2>
-        <ul className="mt-5 grid gap-4 md:grid-cols-3">
-          {LEVELS.map((l) => {
-            const n = products.filter((p) => p.verifications.some((v) => v.level === l)).length;
-            return (
-              <li key={l}>
-                <Link href={searchHref({ level: l })} className="block h-full rounded-card bg-brand-50 p-6 no-underline hover:bg-brand-100">
-                  <h3 className="text-xl font-semibold">{LEVEL_LABEL[l]}</h3>
-                  <p className="mt-1 text-sm text-ink-subtle">
-                    {n} {n === 1 ? "product" : "products"}
-                  </p>
-                  <p className="mt-3 text-sm text-ink-muted">{LEVEL_EXPLAINER[l]}</p>
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-      </Section>
-
-      {/* 6. Product rows */}
       <Container>
-        <Row id="row-new" title="Newly verified" href={searchHref({ sort: "new" })} items={newest} />
-        <Row id="row-certified" title="Certified vegan" href={searchHref({ level: "certified" })} items={certified} />
-        <Row id="row-1000" title="Under ₹1,000" href={searchHref({ max: 1000 })} items={under1000} />
+        <Row id="row-certified" eyebrow="Third-party certified" title="Certified vegan" href={searchHref({ level: "certified" })} items={certified} />
+      </Container>
+
+      {/* Verification levels */}
+      <section aria-labelledby="level-heading" className="my-12 bg-surface-muted py-section">
+        <Container>
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <Eyebrow>Our standard</Eyebrow>
+              <h2 id="level-heading" className="max-w-xl text-3xl sm:text-4xl">
+                Three ways a product earns its badge
+              </h2>
+            </div>
+            <Link href="/how-we-verify" className="text-sm text-ink-muted underline-offset-4 hover:text-ink hover:underline">
+              How we verify →
+            </Link>
+          </div>
+          <ol className="mt-10 grid gap-10 md:grid-cols-3 md:gap-8">
+            {LEVELS.map((l, i) => {
+              const n = products.filter((p) => p.verifications.some((v) => v.level === l)).length;
+              return (
+                <li key={l} className="border-t border-ink/15 pt-6">
+                  <span className="font-display text-sm text-ink-subtle">0{i + 1}</span>
+                  <h3 className="mt-3 text-2xl">
+                    <Link href={searchHref({ level: l })} className="hover:text-brand-700">
+                      {LEVEL_LABEL[l]}
+                    </Link>
+                  </h3>
+                  <p className="mt-3 text-[15px] leading-relaxed text-ink-muted">{LEVEL_EXPLAINER[l]}</p>
+                  <p className="mt-4 text-sm text-ink-subtle">{plural(n)}</p>
+                </li>
+              );
+            })}
+          </ol>
+        </Container>
+      </section>
+
+      <Container>
+        <Row id="row-1000" eyebrow="Thoughtful and affordable" title="Under ₹1,000" href={searchHref({ max: 1000 })} items={under1000} />
         {tops.map((c) => (
-          <Row key={c.id} id={`row-${c.slug}`} title={c.name} href={`/c/${c.slug}`} items={productsInCategory(catalog, c)} />
+          <Row key={c.id} id={`row-${c.slug}`} eyebrow="Category" title={c.name} href={`/c/${c.slug}`} items={productsInCategory(catalog, c)} />
         ))}
       </Container>
 
-      {/* 7. Search and email prompts */}
-      <Container className="space-y-4 py-8">
-        <div className="flex flex-col gap-5 rounded-card bg-brand-50 p-6 md:flex-row md:items-center md:justify-between md:p-8">
-          <div>
-            <h2 className="text-2xl font-semibold">Not sure what to look for?</h2>
-            <p className="mt-2 max-w-xl text-ink-muted">Type what you want in your own words, like a material, a type of product and your budget. We show matching verified products.</p>
-          </div>
-          <Link href="/search" className="shrink-0 rounded-pill bg-brand-600 px-6 py-3 text-center font-medium text-white no-underline hover:bg-brand-700">
-            Open search →
-          </Link>
-        </div>
-      </Container>
-
-      {/* 8. How we pick brands */}
+      {/* Principles */}
       <Section aria-labelledby="pick-heading">
-        <p className="text-xs font-medium uppercase tracking-widest text-ink-subtle">Trust, not guesswork</p>
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <h2 id="pick-heading" className="text-2xl font-semibold sm:text-3xl">
-            How we pick products
-          </h2>
-          <Link href="/list-your-brand" className="text-sm font-medium text-brand-700 hover:underline">
-            For brands: get listed or fix a detail →
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <Eyebrow>Trust, not guesswork</Eyebrow>
+            <h2 id="pick-heading" className="text-3xl sm:text-4xl">
+              How we pick products
+            </h2>
+          </div>
+          <Link href="/list-your-brand" className="text-sm text-ink-muted underline-offset-4 hover:text-ink hover:underline">
+            For brands: get listed →
           </Link>
         </div>
-        <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <ul className="mt-10 grid gap-10 sm:grid-cols-2 lg:grid-cols-4 lg:gap-8">
           {[
             ["Checked one by one", "Every product has its own vegan verification, not a blanket claim for a whole brand."],
-            ["Evidence saved", "Each badge links to a certificate, a brand statement or our review notes, with the date."],
-            ["You buy from the brand", "Buy buttons go to the brand's own shop. We do not sell anything or take orders."],
-            ["Re-checked every year", "Verifications expire after a year and are hidden until we check them again."],
+            ["Evidence saved", "Each badge points to a certificate, a brand statement or our review notes, with the date."],
+            ["Buy from the brand", "Buy buttons go to the brand's own shop. We never sell, take orders or hold stock."],
+            ["Re-checked yearly", "Verifications expire after a year and are hidden until we check them again."],
           ].map(([t, d]) => (
-            <li key={t} className="rounded-card border border-line p-5 shadow-card">
-              <h3 className="text-lg font-semibold">{t}</h3>
-              <p className="mt-2 text-sm text-ink-muted">{d}</p>
+            <li key={t} className="border-t border-line pt-6">
+              <h3 className="text-xl">{t}</h3>
+              <p className="mt-3 text-[15px] leading-relaxed text-ink-muted">{d}</p>
             </li>
           ))}
         </ul>
       </Section>
 
-      {/* 9. Explore everything + email banner */}
       <ExploreAll rows={exploreRows} />
 
+      {/* Newsletter */}
       <Container>
-        <div className="flex flex-col gap-5 rounded-card bg-ink-dark p-6 text-white md:flex-row md:items-center md:justify-between md:p-8">
-          <div>
-            <h2 className="text-2xl font-semibold text-white">Never miss a new verification.</h2>
-            <p className="mt-2 max-w-xl text-white/80">One email a week with newly verified products. Sign-up opens soon.</p>
-          </div>
+        <div className="relative overflow-hidden rounded-card bg-ink-dark px-7 py-12 text-center sm:px-12 sm:py-16">
+          <LeafMark className="absolute -left-8 -top-8 h-48 w-48 !text-white opacity-[0.05]" />
+          <p className="text-[11px] uppercase tracking-[0.18em] text-white/50">The weekly letter</p>
+          <h2 className="mx-auto mt-3 max-w-xl text-3xl text-white sm:text-4xl">Never miss a new verification.</h2>
+          <p className="mx-auto mt-4 max-w-md text-[15px] text-white/70">One quiet email a week with newly verified products. Sign-up opens soon.</p>
           {/* TODO: connect a newsletter provider, then turn this into a real form. */}
-          <span aria-disabled="true" className="shrink-0 rounded-pill bg-white/15 px-6 py-3 text-center font-medium text-white/70">
+          <span aria-disabled="true" className="mt-8 inline-block rounded-pill border border-white/20 px-6 py-3 text-sm text-white/60">
             Coming soon
           </span>
         </div>

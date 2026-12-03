@@ -25,7 +25,7 @@ export function StaticPage({
         ]}
       />
       <article className="mx-auto mt-6 max-w-prose">
-        <h1 className="text-3xl font-semibold sm:text-4xl">{title}</h1>
+        <h1 className="text-4xl font-normal sm:text-5xl">{title}</h1>
         {lead && <p className="mt-3 text-lg text-ink-muted">{lead}</p>}
         {draftNotice && (
           <p role="note" className="mt-4 rounded-card bg-notice-bg p-3 text-sm text-notice">

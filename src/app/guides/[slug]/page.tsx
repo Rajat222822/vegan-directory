@@ -68,7 +68,7 @@ export default async function GuidePage({ params }: PageProps<"/guides/[slug]">)
         ]}
       />
       <article className="mx-auto mt-6 max-w-prose">
-        <h1 className="text-3xl font-semibold sm:text-4xl">{g.title}</h1>
+        <h1 className="text-4xl font-normal sm:text-5xl">{g.title}</h1>
         {g.updated_at && (
           <p className="mt-2 text-sm text-ink-subtle">
             Updated <time dateTime={g.updated_at}>{formatDate(g.updated_at)}</time>
@@ -100,7 +100,7 @@ export default async function GuidePage({ params }: PageProps<"/guides/[slug]">)
 
       {moreProducts.length > 0 && (
         <section aria-labelledby="guide-products" className="mt-section">
-          <h2 id="guide-products" className="text-xl font-semibold">
+          <h2 id="guide-products" className="text-xl font-normal">
             Products in this guide
           </h2>
           <div className="mt-4">

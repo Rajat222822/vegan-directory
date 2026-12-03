@@ -38,7 +38,7 @@ export default async function SearchPage({ searchParams }: PageProps<"/search">)
   return (
     <Container className="pt-6">
       <Breadcrumbs crumbs={[{ name: "Home", path: "/" }, { name: "Search", path: "/search" }]} />
-      <h1 className="mt-4 text-3xl font-semibold sm:text-4xl">{params.q ? `Results for “${params.q}”` : "All vegan products"}</h1>
+      <h1 className="mt-4 text-4xl font-normal sm:text-5xl">{params.q ? `Results for “${params.q}”` : "All vegan products"}</h1>
       <div className="mt-6 max-w-2xl">
         <SearchBox defaultValue={params.q ?? ""} />
       </div>

@@ -74,12 +74,12 @@ export default async function ProductPage({ params }: PageProps<"/p/[slug]">) {
 
         <div className="flex flex-col gap-5">
           <div>
-            <p className="text-sm uppercase tracking-wide text-ink-subtle">
+            <p className="text-[11px] uppercase tracking-[0.18em] text-ink-subtle">
               <Link href={`/brand/${p.brand.slug}`} className="hover:text-brand-700">
                 {p.brand.name}
               </Link>
             </p>
-            <h1 className="mt-1 text-3xl font-semibold">{p.name}</h1>
+            <h1 className="mt-2 text-4xl sm:text-5xl">{p.name}</h1>
             {p.isSample && (
               <p className="mt-2 inline-block rounded-pill bg-notice-bg px-3 py-1 text-xs font-semibold text-notice">
                 SAMPLE PRODUCT, not real
@@ -89,7 +89,7 @@ export default async function ProductPage({ params }: PageProps<"/p/[slug]">) {
 
           {price && (
             <p>
-              <span className="text-2xl font-semibold">{price}</span>
+              <span className="font-display text-3xl">{price}</span>
               {priceDate && <span className="ml-2 text-sm text-ink-subtle">as of {priceDate}</span>}
             </p>
           )}
@@ -120,7 +120,7 @@ export default async function ProductPage({ params }: PageProps<"/p/[slug]">) {
               href={buyUrl}
               target="_blank"
               rel="sponsored noopener"
-              className="inline-flex items-center justify-center gap-2 rounded-pill bg-brand-600 px-6 py-3.5 text-center font-medium text-white hover:bg-brand-700"
+              className="inline-flex items-center justify-center gap-2 rounded-pill bg-ink-dark px-6 py-4 text-center font-medium text-surface transition hover:bg-brand-800"
             >
               Buy at {p.brand.name}
               <span aria-hidden="true">↗</span>
@@ -133,7 +133,7 @@ export default async function ProductPage({ params }: PageProps<"/p/[slug]">) {
 
       {rel.length > 0 && (
         <section aria-labelledby="related-heading" className="mt-section">
-          <h2 id="related-heading" className="text-xl font-semibold">
+          <h2 id="related-heading" className="text-xl font-normal">
             Related products
           </h2>
           <div className="mt-4">

@@ -101,7 +101,7 @@ export async function CategoryView({
     <Container className="pt-6">
       <Breadcrumbs crumbs={crumbs} />
       <header className="mt-4 max-w-prose">
-        <h1 className="text-3xl font-semibold sm:text-4xl">{title}</h1>
+        <h1 className="text-4xl font-normal sm:text-5xl">{title}</h1>
         <p className="mt-3 text-ink-muted">{intro}</p>
       </header>
 

@@ -47,11 +47,11 @@ export default async function BrandPage({ params }: PageProps<"/brand/[slug]">) 
       />
       <div className="mt-4 grid gap-8 md:grid-cols-[1fr_18rem]">
         <header className="max-w-prose">
-          <h1 className="text-3xl font-semibold sm:text-4xl">{brand.name}</h1>
+          <h1 className="text-4xl font-normal sm:text-5xl">{brand.name}</h1>
           {brand.about && <p className="mt-3 text-ink-muted">{brand.about}</p>}
         </header>
         <aside className="h-fit rounded-card border border-line p-5 text-sm">
-          <h2 className="font-semibold">Certifications</h2>
+          <h2 className="font-normal">Certifications</h2>
           {certs.length ? (
             <ul className="mt-2 list-disc pl-5 text-ink-muted">
               {certs.map((c) => (
@@ -73,7 +73,7 @@ export default async function BrandPage({ params }: PageProps<"/brand/[slug]">) 
       </div>
 
       <section aria-labelledby="brand-products" className="mt-section">
-        <h2 id="brand-products" className="text-xl font-semibold">
+        <h2 id="brand-products" className="text-xl font-normal">
           Products from {brand.name} ({products.length})
         </h2>
         <div className="mt-4">

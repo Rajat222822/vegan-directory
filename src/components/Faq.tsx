@@ -6,7 +6,7 @@ export function Faq({ items, title = "Frequently asked questions" }: { items: Fa
   if (!items.length) return null;
   return (
     <section aria-labelledby="faq-heading" className="mt-section">
-      <h2 id="faq-heading" className="text-xl font-semibold">
+      <h2 id="faq-heading" className="text-xl font-normal">
         {title}
       </h2>
       <div className="mt-4 divide-y divide-line rounded-card border border-line">
