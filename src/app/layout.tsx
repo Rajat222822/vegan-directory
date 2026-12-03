@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter } from "next/font/google";
+import { Fraunces, Inter } from "next/font/google";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { SampleBanner } from "@/components/SampleBanner";
@@ -9,6 +9,8 @@ import "./globals.css";
 
 // The font is wired to the --font-body variable used in src/styles/tokens.css.
 const bodyFont = Inter({ variable: "--font-body", subsets: ["latin"], display: "swap" });
+// Serif font for headings (--font-display in tokens.css).
+const headingFont = Fraunces({ variable: "--font-heading", subsets: ["latin"], display: "swap" });
 
 // Refresh every page (header categories etc.) from Supabase at most once an hour.
 export const revalidate = 3600;
@@ -29,7 +31,7 @@ export const viewport: Viewport = {
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const { sampleMode } = await getCatalog();
   return (
-    <html lang="en-IN" className={`${bodyFont.variable} antialiased`}>
+    <html lang="en-IN" className={`${bodyFont.variable} ${headingFont.variable} antialiased`}>
       <body className="flex min-h-screen flex-col">
         <a
           href="#main"

@@ -8,7 +8,8 @@ export function Footer() {
       <Container className="py-10 text-sm text-ink-muted">
         <div className="flex flex-col gap-6 md:flex-row md:justify-between">
           <div className="max-w-sm">
-            <p className="font-display font-semibold text-ink">{site.name}</p>
+            <p className="font-display text-lg font-semibold text-ink">{site.name}</p>
+            <p className="mt-2 font-display italic">made with care, checked one by one</p>
             <p className="mt-2">{site.tagline}</p>
           </div>
           <nav aria-label="Footer">

@@ -15,7 +15,7 @@ export function ProductCard({ product, headingLevel = "h3" }: { product: Product
           <VeganBadge verification={product.verification} />
         </div>
         <p className="text-xs uppercase tracking-wide text-ink-subtle">{product.brand.name}</p>
-        <H className="text-base font-semibold">
+        <H className="font-sans text-base font-semibold">
           <Link href={`/p/${product.slug}`} className="after:absolute after:inset-0 group-hover:text-brand-700">
             {product.name}
           </Link>

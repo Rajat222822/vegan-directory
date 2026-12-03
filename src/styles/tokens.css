@@ -11,7 +11,7 @@
 @theme {
   /* Fonts (the font files are loaded in src/app/layout.tsx) */
   --font-sans: var(--font-body), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-display: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-heading), Georgia, "Times New Roman", serif;
 
   /* Brand: soft green accent */
   --color-brand-50: #f1f8f3;
@@ -31,6 +31,8 @@
   /* Backgrounds and lines */
   --color-surface: #ffffff;
   --color-surface-muted: #f7f9f7;
+  --color-surface-tint: #f1f5ee;
+  --color-ink-dark: #1f2b24;
   --color-line: #e3e9e4;
 
   /* Vegan badge colours, one per verification level */
