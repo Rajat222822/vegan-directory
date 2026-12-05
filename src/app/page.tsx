@@ -111,10 +111,10 @@ export default async function HomePage() {
         <Container className="flex flex-col items-center pb-12 pt-8 text-center sm:pb-16 sm:pt-12">
           <Eyebrow>Vegan directory · India</Eyebrow>
           <h2 className="max-w-3xl text-[1.75rem] leading-[1.1] sm:text-4xl">
-            Vegan, <em className="text-brand-700">verified</em>, one product at a time.
+            Find <em className="text-brand-700">vegan</em> products from Indian brands
           </h2>
           <p className="mt-3 max-w-lg text-sm leading-relaxed text-ink-muted sm:text-base">
-            Fashion, accessories and beauty from Indian brands. Every listing shows how we know it is vegan.
+            Bags, shoes, wallets, clothes and beauty made without animals, all in one place. Search, compare and buy straight from the brand.
           </p>
           <div className="mt-6 w-full max-w-xl">
             <SearchBox large />
