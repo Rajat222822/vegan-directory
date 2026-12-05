@@ -96,7 +96,7 @@ export const chapters: Chapter[] = [
     id: "scale",
     world: "today",
     kicker: "The scale",
-    title: "Every year, the numbers keep growing",
+    title: "The scale is hard to imagine",
     body: "Worldwide, tens of billions of land animals are killed for food each year, not counting fish.",
     stat: { value: 80, prefix: "", suffix: " billion+", caption: "land animals slaughtered for meat every year" },
     sourceIds: ["owid-meat"],

@@ -7,6 +7,8 @@ import * as THREE from "three";
 
 export type GlobeHandle = {
   setProgress: (p: number) => void;
+  /** "kick" = bright pulse (the turn), "shake" = rumble (heavy fact). */
+  impulse: (kind: "kick" | "shake") => void;
   setActive: (active: boolean) => void;
   dispose: () => void;
 };
@@ -239,18 +241,50 @@ export function createGlobe(canvas: HTMLCanvasElement, opts: { reducedMotion: bo
   );
   scene.add(stars);
 
-  // ---------- layout ----------
-  let layoutX = 0, layoutY = 0, layoutS = 1;
+  // ---------- camera path: the globe travels from the top of the screen to the bottom ----------
+  // Keyframes along scroll progress (0..1). x/y in world units, s = scale.
+  type Key = { p: number; x: number; y: number; s: number };
+  const WIDE: Key[] = [
+    { p: 0.0, x: 0.0, y: 2.6, s: 1.35 }, // cold open: a huge planet peeking from the top
+    { p: 0.07, x: 1.35, y: 0.9, s: 1.0 },
+    { p: 0.18, x: 1.55, y: 0.25, s: 1.12 },
+    { p: 0.3, x: 1.3, y: -0.35, s: 1.05 },
+    { p: 0.4, x: 1.55, y: -0.75, s: 1.25 }, // the planet sinks under the weight
+    { p: 0.54, x: 0.0, y: 0.0, s: 1.55 }, // the turn: centre stage
+    { p: 0.66, x: 1.35, y: 0.55, s: 1.05 },
+    { p: 0.78, x: 1.5, y: 0.0, s: 1.15 },
+    { p: 0.9, x: 1.3, y: -0.6, s: 1.05 },
+    { p: 1.0, x: 0.6, y: -1.9, s: 1.3 }, // sets like a sun at the bottom
+  ];
+  const NARROW: Key[] = [
+    { p: 0.0, x: 0.0, y: 2.2, s: 1.0 },
+    { p: 0.07, x: 0.0, y: 1.35, s: 0.7 },
+    { p: 0.4, x: 0.0, y: 0.85, s: 0.75 },
+    { p: 0.54, x: 0.0, y: 0.35, s: 1.0 },
+    { p: 0.66, x: 0.0, y: 1.3, s: 0.7 },
+    { p: 0.9, x: 0.0, y: 0.95, s: 0.75 },
+    { p: 1.0, x: 0.0, y: -0.6, s: 0.9 },
+  ];
+  let keys = WIDE;
   function resize() {
     const w = canvas.clientWidth || window.innerWidth;
     const h = canvas.clientHeight || window.innerHeight;
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
-    const wide = w / h > 1.05;
-    layoutX = wide ? 1.35 : 0;
-    layoutY = wide ? 0 : 0.8;
-    layoutS = wide ? 1.05 : 0.68;
+    keys = w / h > 1.05 ? WIDE : NARROW;
+  }
+  function pathAt(p: number) {
+    let a = keys[0], b = keys[keys.length - 1];
+    for (let i = 0; i < keys.length - 1; i++) {
+      if (p >= keys[i].p && p <= keys[i + 1].p) {
+        a = keys[i];
+        b = keys[i + 1];
+        break;
+      }
+    }
+    const t = smoothstep(0, 1, (p - a.p) / Math.max(0.0001, b.p - a.p));
+    return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, s: a.s + (b.s - a.s) * t };
   }
   resize();
   const ro = new ResizeObserver(resize);
@@ -271,6 +305,8 @@ export function createGlobe(canvas: HTMLCanvasElement, opts: { reducedMotion: bo
   let raf = 0;
   let last = performance.now();
   let spin = 0;
+  let kick = 0; // short scale pulse (the turn)
+  let shake = 0; // camera shake (heavy facts)
 
   function frame(now: number) {
     const dt = Math.min(0.05, (now - last) / 1000);
@@ -285,16 +321,22 @@ export function createGlobe(canvas: HTMLCanvasElement, opts: { reducedMotion: bo
     globe.rotation.y = spin + progress * Math.PI * 1.6;
     globe.rotation.x += (tx + 0.25 - globe.rotation.x) * Math.min(1, dt * 3);
     root.rotation.y += (ty * 0.4 - root.rotation.y) * Math.min(1, dt * 3);
-    // a slow "breathing" zoom as the world heals
-    const s = layoutS * (1 + 0.06 * mix);
-    root.scale.setScalar(s);
-    root.position.x += (layoutX - root.position.x) * Math.min(1, dt * 4);
-    root.position.y += (layoutY - root.position.y) * Math.min(1, dt * 4);
+    const k = pathAt(progress);
+    kick *= Math.pow(0.04, dt);
+    shake *= Math.pow(0.02, dt);
+    const ease = opts.reducedMotion ? 1 : Math.min(1, dt * 2.2);
+    const sc = k.s * (1 + 0.05 * mix + kick * 0.18);
+    root.scale.setScalar(root.scale.x + (sc - root.scale.x) * ease);
+    root.position.x += (k.x - root.position.x) * ease;
+    root.position.y += (k.y - root.position.y) * ease;
+    camera.position.x = (Math.random() - 0.5) * shake * 0.08;
+    camera.position.y = (Math.random() - 0.5) * shake * 0.08;
+    camera.rotation.z = Math.sin(uniforms.uTime.value * 0.15) * 0.03 * (1 - mix);
     (stars.material as THREE.PointsMaterial).opacity = 0.18 + 0.35 * mix;
     renderer.render(scene, camera);
     if (active && !opts.reducedMotion) raf = requestAnimationFrame(frame);
   }
-  root.position.set(layoutX, layoutY, 0);
+  { const k0 = pathAt(0); root.position.set(k0.x, k0.y, 0); root.scale.setScalar(k0.s); }
   raf = requestAnimationFrame(frame);
 
   return {
@@ -304,6 +346,11 @@ export function createGlobe(canvas: HTMLCanvasElement, opts: { reducedMotion: bo
         mix = smoothstep(0.44, 0.64, p);
         frame(performance.now());
       }
+    },
+    impulse(kind: "kick" | "shake") {
+      if (opts.reducedMotion) return;
+      if (kind === "kick") kick = 1;
+      else shake = 1;
     },
     setActive(a: boolean) {
       if (a === active) return;
