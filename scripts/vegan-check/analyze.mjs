@@ -110,8 +110,7 @@ export function extractProduct(html, { shopify = null } = {}) {
     }
   }
   if (shopify && price == null && typeof shopify.price === 'number') {
-    price = shopify.price / 100; // Shopify .js prices are in paise/cents
-    currency = currency ?? 'INR_ASSUMED';
+    price = shopify.price / 100; // Shopify .js prices are in the smallest unit; the currency is NOT given, so never assume INR
     availability = availability ?? (shopify.available ? 'InStock' : 'OutOfStock');
   }
 
@@ -144,8 +143,9 @@ export function extractProduct(html, { shopify = null } = {}) {
   return {
     name: name ? String(name).trim() : null,
     brand: brand ? String(brand).trim() : null,
-    price_inr: currency === 'INR' || currency === 'INR_ASSUMED' ? Number(price) || null : null,
+    price_inr: currency === 'INR' ? Number(price) || null : null,
     price_currency_seen: currency,
+    price_unconfirmed: currency !== 'INR' && price != null ? Number(price) : null,
     availability,
     primaryText,
     secondaryText,
@@ -325,6 +325,7 @@ export function analyzeHtml(html, opts = {}) {
     name: product.name,
     brand: product.brand,
     price_inr: product.price_inr,
+    price_unconfirmed: product.price_unconfirmed,
     availability: product.availability,
     canonical: product.canonical,
     ...result,

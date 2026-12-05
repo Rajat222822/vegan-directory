@@ -110,6 +110,14 @@ test('suede plus a vegan claim goes to the owner, not an automatic "not vegan"',
   assert.equal(analyzeHtml(page({ ld: product('Brogue', 'Derby brogue. Finish: suede.') })).verdict, 'not_vegan');
 });
 
+test('a price without a stated currency is never reported as INR', () => {
+  const html = '<html><head><title>x</title></head><body><h1>Vegan cork wallet. Material: cork.</h1></body></html>';
+  const r = analyzeHtml(html, { shopify: { title: 'Vegan cork wallet', description: 'Vegan. Made from cork.', price: 3200, available: true, vendor: 'V' } });
+  assert.equal(r.price_inr, null);
+  assert.equal(r.price_unconfirmed, 32);
+  assert.ok(r.needs_owner.some((n) => /price/i.test(n)));
+});
+
 test('cruelty-free only is not vegan -> insufficient_evidence', () => {
   const r = analyzeHtml(page({ ld: product('Face Wash', 'A gentle cruelty-free face wash for daily use.') }));
   assert.equal(r.verdict, 'insufficient_evidence');
