@@ -1,0 +1,41 @@
+{
+  "_note": "SAMPLE DATA ONLY. Fake products and brands used to preview the layout. Not real products, not real brands, not real vegan claims. Delete with supabase/delete-sample.sql.",
+  "brands": [
+    {
+      "slug": "sample-brand",
+      "name": "Sample Brand",
+      "website_url": "https://example.com/",
+      "about": "SAMPLE brand used to preview the layout. This is not a real company.",
+      "certifications": ["Sample certification (not real)"]
+    },
+    {
+      "slug": "sample-brand-two",
+      "name": "Sample Brand Two",
+      "website_url": "https://example.org/",
+      "about": "A second SAMPLE brand, so the brand filter has more than one option. Not a real company.",
+      "certifications": []
+    }
+  ],
+  "products": [
+    { "slug": "sample-wallet-1", "name": "Sample Wallet 1", "brand": "sample-brand", "category": "wallets", "material": "Cork (sample)", "price_inr": 899, "level": "certified", "checked_at": "2026-11-20" },
+    { "slug": "sample-wallet-2", "name": "Sample Wallet 2", "brand": "sample-brand", "category": "wallets", "material": "Plant-based leather (sample)", "price_inr": 1499, "level": "brand_declared", "checked_at": "2026-11-12" },
+    { "slug": "sample-wallet-3", "name": "Sample Wallet 3", "brand": "sample-brand-two", "category": "wallets", "material": "Cork (sample)", "price_inr": 2199, "level": "checked_by_us", "checked_at": "2026-10-30" },
+    { "slug": "sample-wallet-4", "name": "Sample Wallet 4", "brand": "sample-brand-two", "category": "wallets", "material": "Recycled PET (sample)", "price_inr": 3299, "level": "brand_declared", "checked_at": "2026-10-18" },
+    { "slug": "sample-bag-1", "name": "Sample Bag 1", "brand": "sample-brand", "category": "bags", "material": "Plant-based leather (sample)", "price_inr": 2799, "level": "certified", "checked_at": "2026-11-25" },
+    { "slug": "sample-bag-2", "name": "Sample Bag 2", "brand": "sample-brand-two", "category": "bags", "material": "Organic cotton canvas (sample)", "price_inr": 1299, "level": "checked_by_us", "checked_at": "2026-09-14" },
+    { "slug": "sample-bag-3", "name": "Sample Bag 3", "brand": "sample-brand", "category": "bags", "material": "Recycled PET (sample)", "price_inr": 5499, "level": "brand_declared", "checked_at": "2026-08-02" },
+    { "slug": "sample-belt-1", "name": "Sample Belt 1", "brand": "sample-brand", "category": "belts", "material": "Cork (sample)", "price_inr": 999, "level": "brand_declared", "checked_at": "2026-11-05" },
+    { "slug": "sample-sneaker-1", "name": "Sample Sneaker 1", "brand": "sample-brand-two", "category": "footwear", "material": "Recycled PET (sample)", "price_inr": 3999, "level": "certified", "checked_at": "2026-11-28" },
+    { "slug": "sample-sneaker-2", "name": "Sample Sneaker 2", "brand": "sample-brand", "category": "footwear", "material": "Organic cotton canvas (sample)", "price_inr": 2499, "level": "checked_by_us", "checked_at": "2026-10-09" },
+    { "slug": "sample-tshirt-1", "name": "Sample T-Shirt 1", "brand": "sample-brand-two", "category": "clothing", "material": "Organic cotton (sample)", "price_inr": 699, "level": "brand_declared", "checked_at": "2026-09-27" },
+    { "slug": "sample-face-cream-1", "name": "Sample Face Cream 1", "brand": "sample-brand", "category": "skincare", "material": null, "price_inr": 549, "level": "certified", "checked_at": "2026-11-15" }
+  ],
+  "guides": [
+    {
+      "slug": "sample-guide-choosing-a-vegan-wallet",
+      "title": "Sample Guide: How to Choose a Vegan Wallet",
+      "products": ["sample-wallet-1", "sample-wallet-2", "sample-wallet-3"],
+      "body_md": "> **SAMPLE GUIDE.** This article only shows how a guide page looks. The products below are fake.\n\nA good wallet should last for years. This sample guide shows how a real buying guide will be laid out: short sections, clear advice, and products embedded where they are relevant.\n\n## What to look for\n\n- **Material.** Check what the outside, lining and thread are made of.\n- **Verification.** Look at the badge on each product to see how its vegan status was checked.\n- **Size.** Count the cards and notes you carry every day.\n\n## A slim option\n\nThis is where a guide would explain why a product fits a need.\n\n[[product:sample-wallet-1]]\n\n## A larger option\n\nAnother short paragraph about a different need.\n\n[[product:sample-wallet-3]]\n\n## FAQ\n\n### Is this a real guide?\n\nNo. It is sample content used to preview the guide layout.\n\n### How do you verify products are vegan?\n\nEvery product shows a badge with its verification level, the standard used and the date it was last checked. See the How we verify page for details."
+    }
+  ]
+}

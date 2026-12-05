@@ -184,3 +184,18 @@ join (values
   ('beauty-personal-care','haircare','Haircare',2),
   ('beauty-personal-care','makeup','Makeup',3)
 ) as s(parent_slug, slug, name, ord) on c.slug = s.parent_slug;
+
+-- ---------- Lock down private columns ----------
+-- Row Level Security decides which ROWS the public can read, but not which COLUMNS.
+-- Brands hold private business columns (contact_email, affiliate_terms, affiliate_network,
+-- outreach_status). Without this block anyone with the public anon key could read them.
+-- We remove the broad read permission and grant read access only to columns the website shows.
+-- The service role key (used by agents and the owner) is not affected.
+revoke select on brands, products, verifications, guides, categories from anon, authenticated;
+
+grant select (id, parent_id, slug, name, intro_copy, faq, sort_order, created_at) on categories to anon, authenticated;
+grant select (id, slug, name, website_url, about, country, certifications, status, created_at, updated_at) on brands to anon, authenticated;
+grant select (id, slug, name, brand_id, category_id, description, material, price_inr, price_checked_at, image_url,
+              outbound_url, affiliate_url, availability, status, created_at, updated_at) on products to anon, authenticated;
+grant select (id, product_id, level, standard, evidence_url, evidence_note, checked_by, checked_at, expires_at, status, created_at) on verifications to anon, authenticated;
+grant select (id, slug, title, body_md, product_ids, status, created_at, updated_at) on guides to anon, authenticated;
