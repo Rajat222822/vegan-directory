@@ -11,6 +11,7 @@ import { join } from 'node:path';
 import { fetchProductPage } from './crawl.mjs';
 import { analyzeHtml } from './analyze.mjs';
 import { buildMarkdown, buildSql, summarize } from './report.mjs';
+import { ensureProxySupport } from './proxy.mjs';
 
 export async function screenUrl(url, opts = {}) {
   const page = await fetchProductPage(url, opts);
@@ -35,6 +36,7 @@ function parseArgs(argv) {
 }
 
 async function main() {
+  ensureProxySupport();
   const args = parseArgs(process.argv.slice(2));
   if (args.help || (!args.urls.length && !args.file)) {
     console.log('Usage: node scripts/vegan-check/check.mjs <url> [<url>...] | --file urls.txt  [--sql] [--delay ms] [--out dir]');
