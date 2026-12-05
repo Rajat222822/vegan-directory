@@ -108,15 +108,15 @@ export default async function HomePage() {
 
       {/* Find a product */}
       <section id="find" className="scroll-mt-20">
-        <Container className="flex flex-col items-center pb-14 pt-14 text-center sm:pb-20 sm:pt-20">
+        <Container className="flex flex-col items-center pb-12 pt-8 text-center sm:pb-16 sm:pt-12">
           <Eyebrow>Vegan directory · India</Eyebrow>
-          <h2 className="max-w-3xl text-[2.1rem] leading-[1.08] sm:text-5xl">
+          <h2 className="max-w-3xl text-[1.75rem] leading-[1.1] sm:text-4xl">
             Vegan, <em className="text-brand-700">verified</em>, one product at a time.
           </h2>
-          <p className="mt-5 max-w-lg text-base leading-relaxed text-ink-muted sm:text-lg">
-            Fashion, accessories and beauty from Indian brands. Every listing shows how we know it is vegan, and when we last checked.
+          <p className="mt-3 max-w-lg text-sm leading-relaxed text-ink-muted sm:text-base">
+            Fashion, accessories and beauty from Indian brands. Every listing shows how we know it is vegan.
           </p>
-          <div className="mt-8 w-full max-w-xl">
+          <div className="mt-6 w-full max-w-xl">
             <SearchBox large />
           </div>
           <ul className="mt-6 flex flex-wrap justify-center gap-x-5 gap-y-2 text-sm text-ink-muted">
