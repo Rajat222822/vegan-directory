@@ -1,17 +1,16 @@
 import Link from "next/link";
+import { HeroGlobe } from "./HeroGlobe";
 
 /**
  * Home page hero: a compact teaser banner for the /why-vegan story.
  * Kept short on purpose so the product search below stays in the first screen.
- * Pure CSS (no three.js here) so the home page stays fast.
+ * The 3D globe (three.js) loads only on tablet/desktop, after the page is ready.
  */
 export function WhyVeganHero() {
   return (
     <section aria-labelledby="hero-title" className="relative isolate overflow-hidden bg-[#070504] text-white">
       <style>{`
-        @keyframes wvh-spin { to { transform: rotate(360deg); } }
         @keyframes wvh-rise { from { opacity: 0; transform: translateY(12px); filter: blur(5px); } to { opacity: 1; transform: none; filter: blur(0); } }
-        @keyframes wvh-float { 0% { transform: translateY(0); opacity: 0; } 20% { opacity: .9; } 100% { transform: translateY(-60px); opacity: 0; } }
         .wvh-rise { animation: wvh-rise 1s cubic-bezier(.2,.7,.2,1) both; }
         @media (prefers-reduced-motion: reduce) { .wvh-anim, .wvh-rise { animation: none !important; } }
       `}</style>
@@ -48,25 +47,14 @@ export function WhyVeganHero() {
         </div>
 
         {/* Two-worlds planet: dusk on one side, dawn on the other */}
-        <Link href="/why-vegan" aria-label="Watch the story: Why vegan?" className="relative hidden aspect-square w-44 shrink-0 md:block lg:w-52">
-          <span
-            className="wvh-anim absolute inset-[-14%] rounded-full bg-[conic-gradient(from_200deg,rgba(251,146,60,.45),rgba(251,146,60,0)_30%,rgba(110,231,183,0)_55%,rgba(110,231,183,.5)_75%,rgba(56,189,248,.35)_90%,rgba(251,146,60,.45))] blur-xl"
-            style={{ animation: "wvh-spin 18s linear infinite" }}
-            aria-hidden="true"
-          />
-          <span className="absolute inset-0 overflow-hidden rounded-full shadow-[inset_-16px_-16px_40px_rgba(0,0,0,.65)]" aria-hidden="true">
-            <span className="absolute inset-0 bg-[linear-gradient(115deg,#2b120b_0%,#5a2414_38%,#8a3a1c_47%,#1d6b6a_53%,#0d5b8f_70%,#063353_100%)]" />
-            <span className="absolute inset-0 opacity-70 [background-image:radial-gradient(rgba(255,255,255,.55)_1px,transparent_1.2px)] [background-size:6px_6px] [mask-image:radial-gradient(circle_at_30%_35%,black_0_18%,transparent_19%),radial-gradient(circle_at_68%_30%,black_0_14%,transparent_15%),radial-gradient(circle_at_62%_68%,black_0_20%,transparent_21%),radial-gradient(circle_at_25%_72%,black_0_12%,transparent_13%)]" />
-            <span className="absolute inset-0 bg-[radial-gradient(circle_at_75%_30%,rgba(255,255,255,.25),transparent_45%)]" />
+        {/* Rotating 3D globe: today's world on the left, a vegan world on the right */}
+        <Link href="/why-vegan" aria-label="Watch the story: Why vegan?" className="relative -my-6 hidden aspect-square w-60 shrink-0 md:block lg:w-64">
+          <span className="absolute inset-[18%] rounded-full bg-[radial-gradient(circle_at_30%_50%,rgba(251,146,60,.35),transparent_60%),radial-gradient(circle_at_70%_50%,rgba(56,189,248,.35),transparent_60%)] blur-2xl" aria-hidden="true" />
+          <HeroGlobe />
+          <span className="pointer-events-none absolute inset-x-6 bottom-3 flex justify-between text-[9px] font-semibold uppercase tracking-[0.3em]" aria-hidden="true">
+            <span className="text-orange-300/70">Today</span>
+            <span className="text-emerald-300/70">Vegan</span>
           </span>
-          {[18, 30, 70, 82].map((left, i) => (
-            <span
-              key={left}
-              className={`wvh-anim absolute bottom-[20%] h-1 w-1 rounded-full ${i < 2 ? "bg-orange-400 shadow-[0_0_6px_#fb923c]" : "bg-emerald-300 shadow-[0_0_6px_#6ee7b7]"}`}
-              style={{ left: `${left}%`, animation: `wvh-float ${3.5 + (i % 2)}s ease-out ${i * 0.8}s infinite` }}
-              aria-hidden="true"
-            />
-          ))}
         </Link>
       </div>
     </section>

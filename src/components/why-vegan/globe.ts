@@ -32,7 +32,7 @@ function noise3(x: number, y: number, z: number) {
     zf,
   );
 }
-function fbm(x: number, y: number, z: number) {
+export function fbm(x: number, y: number, z: number) {
   let v = 0, a = 0.5, f = 1;
   for (let i = 0; i < 4; i++) {
     v += a * noise3(x * f, y * f, z * f);
