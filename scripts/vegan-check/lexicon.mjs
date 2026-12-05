@@ -9,28 +9,28 @@ export const SYNTHETIC_BEFORE =
 
 // "an alternative to leather", "instead of real leather", "substitute for wool"
 export const ALTERNATIVE_BEFORE =
-  /(?:alternatives?|substitutes?|replacements?|instead|rather than|swap(?:ped)?|free)\s*(?:to|for|of|from)?\s*(?:100%\s*)?(?:real\s+|genuine\s+|animal\s+)?$/i;
+  /(?:alternatives?|substitutes?|replacements?|instead|rather than|swap(?:ped)?|free)\s*(?:to|for|of|from)?\s*(?:100%\s*)?(?:real\s+|genuine\s+|animal\s+|traditional\s+|conventional\s+|regular\s+|normal\s+)?$/i;
 
-export const SYNTHETIC_AFTER =/^[\s-]*(alternative|substitute|look|like|effect|inspired|free)\b/i;
+export const SYNTHETIC_AFTER = /^[\s-]*(alternative|substitute|look|like|effect|inspired|free|embossed|emboss|print|printed|texture|textured|pattern|patterned|finish|grain)\b/i;
 
 // "no leather", "without wool", "free from silk", "leather-free"
 export const NEGATION_BEFORE =
   /(?:^|[^a-z])(no|non|not|never|zero|without|free\s+(?:from|of)|made\s+without|contains?\s+no|does(?:\s+not|n['’]t)\s+(?:contain|use)|100%\s*free\s+(?:from|of))(?:[^.;:\n]{0,40})$/i;
-export const NEGATION_AFTER = /^[\s-]*(free|less)\b/i;
+export const NEGATION_AFTER = /^(?:[\s-]*(?:free|less)\b|\s*\?\s*(?:no|nope|not)\b)/i;
 
 // Strong animal-derived terms. `qualifiable` = a vegan/synthetic word right
 // before it ("vegan leather", "faux fur") makes it acceptable.
 export const HARD_TERMS = [
   { term: 'genuine/real leather', re: /\b(?:genuine|real|pure|full[- ]grain|top[- ]grain|natural)\s+leather\b/gi, qualifiable: true },
-  { term: 'animal hide/skin', re: /\b(?:cow|buffalo|goat|sheep|lamb|calf|pig)\s?(?:hide|skin)\b|\bcowhide\b|\bpigskin\b|\bsheepskin\b|\blambskin\b|\bgoatskin\b|\bcalfskin\b|\bsnake\s?skin\b|\bcrocodile\b|\bstingray\b/gi, qualifiable: false },
-  { term: 'suede', re: /\bsuede\b|\bnubuck\b/gi, qualifiable: true },
+  { term: 'animal hide/skin', re: /\b(?:cow|buffalo|goat|sheep|lamb|calf|pig)\s?(?:hide|skin)\b|\bcowhide\b|\bpigskin\b|\bsheepskin\b|\blambskin\b|\bgoatskin\b|\bcalfskin\b|\bsnake\s?skin\b|\bcrocodile\b|\bstingray\b/gi, qualifiable: true },
+  { term: 'suede', re: /\bsuede\b|\bnubuck\b/gi, qualifiable: true, soft: true },
   { term: 'wool', re: /\bwool(?:l?en)?\b|\blambswool\b|\bmerino\b|\bcashmere\b|\bmohair\b|\bangora\b|\balpaca\b/gi, qualifiable: true },
   { term: 'silk', re: /\b(?:mulberry|tussar|tasar|eri|muga|ahimsa|peace|pure|natural)\s+silk\b|\bsilk\b/gi, qualifiable: true },
   { term: 'fur', re: /\bfur\b/gi, qualifiable: true },
   { term: 'feather', re: /\bfeathers?\b(?![\s-]*(?:light|weight))/gi, qualifiable: true },
   { term: 'down (goose/duck)', re: /\b(?:goose|duck|eider|swan)\s+down\b|\bdown[- ](?:filled|feather|jacket|fill)\b/gi, qualifiable: false },
   { term: 'pearl / mother-of-pearl', re: /\b(?:real|natural|freshwater|cultured|mother[- ]of)[- ]pearls?\b/gi, qualifiable: false },
-  { term: 'bone / horn / ivory', re: /\b(?:horn|ivory|antler|bone china|bone handle|bone inlay|camel bone)\b/gi, qualifiable: false },
+  { term: 'bone / horn / ivory', re: /\b(?:horn|elephant ivory|real ivory|antler|bone china|bone handle|bone inlay|camel bone)\b/gi, qualifiable: false },
   { term: 'beeswax', re: /\bbees?\s?wax\b|\bcera (?:alba|flava)\b/gi, qualifiable: false },
   { term: 'royal jelly / propolis', re: /\broyal jelly\b|\bpropolis\b/gi, qualifiable: false },
   { term: 'lanolin', re: /\blanolin\b|\badeps lanae\b/gi, qualifiable: false },
@@ -51,7 +51,7 @@ export const AMBIGUOUS_TERMS = [
   { term: 'honey', re: /\bhoney\b/gi, note: 'could be a colour name or an ingredient' },
   { term: 'milk', re: /\bmilk\b/gi, plantBefore: /(?:^|[^a-z])(coconut|almond|oat|soy|soya|rice|cashew|plant|nut|vegan|hemp)[\s-]*$/i, note: 'check it is plant milk' },
   { term: 'stearic acid', re: /\bstearic acid\b/gi, note: 'can be plant or animal derived' },
-  { term: 'glycerin', re: /\bglycerin(?:e)?\b/gi, note: 'usually plant, can be animal' },
+  { term: 'glycerin', re: /\bglycerin(?:e)?\b/gi, plantBefore: /(?:^|[^a-z])(vegetable|plant|vegan|kosher vegetable|organic vegetable|palm)[\s-]*$/i, note: 'usually plant, can be animal' },
   { term: 'keratin', re: /\bkeratin\b/gi, plantBefore: /(?:^|[^a-z])(plant|vegan|vegetable)[\s-]*$/i, note: 'usually animal derived' },
   { term: 'squalene', re: /\bsqualene\b/gi, note: 'can come from shark liver or olives' },
   { term: 'vitamin D3', re: /\bvitamin d3\b|\bcholecalciferol\b/gi, note: 'often from lanolin' },

@@ -172,7 +172,7 @@ function scan(text, source) {
   for (const rule of HARD_TERMS) {
     for (const m of text.matchAll(rule.re)) {
       const ctx = contextOk(text, m.index, m[0].length, { qualifiable: rule.qualifiable });
-      if (ctx === 'plain') hard.push({ term: rule.term, severity: 'hard', quote: snippet(text, m.index, m[0].length), source });
+      if (ctx === 'plain') hard.push({ term: rule.term, severity: 'hard', soft: !!rule.soft, quote: snippet(text, m.index, m[0].length), source });
     }
   }
 
@@ -247,13 +247,25 @@ export function classify(product) {
   const needsOwner = [];
   let verdict;
 
-  const primaryHard = p.hard.filter((h) => !(h.bare && p.veganLeather.length > 0));
+  const claimed = primaryClaims.length > 0 || veganCerts.length > 0;
+  const primaryHardAll = p.hard.filter((h) => !(h.bare && p.veganLeather.length > 0));
+  // "suede" with a vegan claim is probably microsuede: the owner decides instead of an automatic "not vegan".
+  const softOnly = claimed && primaryHardAll.length > 0 && primaryHardAll.every((h) => h.soft);
+  const primaryHard = softOnly ? [] : primaryHardAll;
+  const softHits = softOnly ? primaryHardAll : [];
   const bareWithVeganLeather = p.hard.some((h) => h.bare) && p.veganLeather.length > 0;
-  const secondaryHard = s.hard.filter((h) => !primaryHard.some((x) => x.term === h.term && x.quote === h.quote));
+  const secondaryAll = s.hard.filter((h) => !primaryHardAll.some((x) => x.term === h.term && x.quote === h.quote));
+  // A bare word "leather" elsewhere on the page is usually the menu, reviews or other items. It becomes a note.
+  // Other animal terms in the page body (wool, silk, "genuine leather") still need a human look.
+  const secondaryLeatherNoise = secondaryAll.filter((h) => h.bare);
+  const secondaryHard = secondaryAll.filter((h) => !h.bare);
 
   if (primaryHard.length) {
     verdict = 'not_vegan';
     reasons.push(`Animal-derived term in the product details: ${[...new Set(primaryHard.map((h) => h.term))].join(', ')}.`);
+  } else if (softHits.length) {
+    verdict = 'needs_review';
+    reasons.push(`Product says vegan but also mentions ${[...new Set(softHits.map((h) => h.term))].join(', ')} (could be microsuede or a real material). Check which.`);
   } else if (bareWithVeganLeather) {
     verdict = 'needs_review';
     reasons.push('Product text mentions both "leather" and a vegan/plant leather. Check which part is which.');
@@ -290,6 +302,7 @@ export function classify(product) {
   if (veganCerts.length) needsOwner.push(`Names a certifier (${veganCerts.map((c) => c.name).join(', ')}). Open the certifier's own listing and add the link before calling it "certified".`);
   if (primaryClaims.length && !veganCerts.length) needsOwner.push('Brand claim only. No certifier named.');
   if (crueltyFree && !primaryClaims.length && !veganCerts.length) needsOwner.push('Cruelty-free is not vegan.');
+  if (secondaryLeatherNoise.length && verdict !== 'not_vegan') needsOwner.push('The word "leather" appears elsewhere on the page (menu, reviews or other items). This brand may also sell real leather, so check THIS product only.');
   if (!product.price_inr) needsOwner.push('INR price not found. Do not invent one.');
 
   return {
@@ -300,7 +313,7 @@ export function classify(product) {
     needs_owner: needsOwner,
     vegan_claims: veganClaims.slice(0, 4),
     certifications: certs.slice(0, 4),
-    red_flags: [...primaryHard, ...secondaryHard, ...p.ambiguous, ...s.ambiguous].slice(0, 12),
+    red_flags: [...primaryHard, ...softHits, ...secondaryHard, ...secondaryLeatherNoise, ...p.ambiguous, ...s.ambiguous].slice(0, 12),
     material_stated: materialStated,
   };
 }

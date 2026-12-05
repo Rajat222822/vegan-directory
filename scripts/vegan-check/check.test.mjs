@@ -82,6 +82,34 @@ test('cotton-silk blend and goose down are still caught', () => {
   assert.equal(analyzeHtml(page({ ld: product('Jacket', 'Vegan-style jacket filled with goose down.') })).verdict, 'not_vegan');
 });
 
+test('design words and colours are not animal flags', () => {
+  for (const d of [
+    'Vegan wallet with a crocodile-inspired embossed texture. Material: PU.',
+    'Faux leather sandal in crocodile-embossed tan. Vegan. PU upper.',
+    'Vegan cork sandal. Wear it with an ivory or cream kurta. Material: cork.',
+    'Vegan soap. Ingredients: olive oil, vegetable glycerin, clay.',
+  ]) {
+    const r = analyzeHtml(page({ ld: product('X', d) }));
+    assert.equal(r.verdict, 'likely_vegan', d);
+  }
+});
+
+test('"Is it real leather? No." is not a leather flag', () => {
+  const r = analyzeHtml(page({ ld: product('Loafer', 'Vegan loafer. Material: microfibre upper.'), body: '<p>Before you buy. Is it real leather? No. The upper is a vegan material.</p>' }));
+  assert.equal(r.verdict, 'likely_vegan');
+});
+
+test('leather in the menu/reviews becomes a note, not a verdict change', () => {
+  const r = analyzeHtml(page({ ld: product('Tote', 'Vegan leather tote, PU upper.'), body: '<p>Review: the leather is too soft.</p>' }));
+  assert.equal(r.verdict, 'likely_vegan');
+  assert.ok(r.needs_owner.some((n) => /elsewhere on the page/i.test(n)));
+});
+
+test('suede plus a vegan claim goes to the owner, not an automatic "not vegan"', () => {
+  assert.equal(analyzeHtml(page({ ld: product('Brogue', 'Vegan derby brogue. Finish: suede. Microfibre upper.') })).verdict, 'needs_review');
+  assert.equal(analyzeHtml(page({ ld: product('Brogue', 'Derby brogue. Finish: suede.') })).verdict, 'not_vegan');
+});
+
 test('cruelty-free only is not vegan -> insufficient_evidence', () => {
   const r = analyzeHtml(page({ ld: product('Face Wash', 'A gentle cruelty-free face wash for daily use.') }));
   assert.equal(r.verdict, 'insufficient_evidence');
