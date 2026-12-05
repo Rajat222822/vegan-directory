@@ -32,7 +32,7 @@ export function pageMeta({ title, description, path, withSiteName = true, noinde
       type: "website",
       ...(image ? { images: [{ url: image }] } : {}),
     },
-    ...(noindex ? { robots: { index: false, follow: true } } : {}),
+    ...(noindex || site.noindex ? { robots: { index: false, follow: site.noindex ? false : true } } : {}),
   };
 }
 

@@ -20,6 +20,7 @@ export const metadata: Metadata = {
   title: { default: site.name, template: `%s | ${site.shortName}` },
   description: site.description,
   applicationName: site.name,
+  ...(site.noindex ? { robots: { index: false, follow: false } } : {}),
 };
 
 export const viewport: Viewport = {
