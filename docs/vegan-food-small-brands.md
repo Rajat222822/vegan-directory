@@ -35,3 +35,20 @@ Country Delight, ITC Master Chef, Epigamia, HRX by EatFit, Nutralite, Violife, H
 2. Confirm it sells directly (checkout on its own site, or order via DM/WhatsApp).
 3. Read the ingredient list for each product (ghee, honey, milk solids, shellac).
 4. Run the vegan-verifier agent; owner approves; then outreach (docs/brand-outreach.md).
+
+## Crawl result (Hello Tempayy and Ambriona)
+
+Both run on Shopify, so the product list, price, image and product-page ingredient list were read from their own sites.
+Vezlay was skipped: it is a dealer and store model with no prices or own checkout.
+
+Published (30): 11 Hello Tempayy (tempeh cubes, crumbles, parathas) and 19 Ambriona (dark chocolate bars, coated nuts, hazelnut butter).
+- Level "brand declared": the brand's page says vegan, and its ingredient list shows no animal ingredient (Ambriona x19, Hello Tempayy Szechuan cubes x1).
+- Level "checked by us": the brand does not say the word vegan, but its published ingredient list is all plant-based (10 Hello Tempayy items). Ask the brand to confirm.
+- Images are hotlinked from the brand's own CDN (same owner decision as the fashion listings).
+
+Left out on purpose:
+- Hello Tempayy momos (3): unnamed "seasoning" and emulsifiers INS481 / INS472e can be animal-derived. Kebabs: out of stock.
+- Ambriona: gift boxes, hampers, combos, 500 g to 1 kg bulk chocolate, out-of-stock items, and items with no ingredient list or no vegan claim on the page.
+- Vezlay (see above).
+
+Caveats: "cane sugar" can be bone-char filtered and cannot be checked from a label. Nothing is certified. Re-check prices and stock; verifications expire in 180 days.
