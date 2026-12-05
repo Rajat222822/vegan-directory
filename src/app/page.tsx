@@ -14,6 +14,7 @@ import { JsonLd } from "@/components/JsonLd";
 import { ProductCard } from "@/components/ProductCard";
 import { ScrollSection } from "@/components/ScrollSection";
 import { SearchBox } from "@/components/SearchBox";
+import { WhyVeganHero } from "@/components/WhyVeganHero";
 
 export const revalidate = 3600; // seconds; keep in sync with REVALIDATE_SECONDS in src/lib/site.ts
 
@@ -102,18 +103,20 @@ export default async function HomePage() {
 
   return (
     <>
-      {/* Hero */}
-      <section>
-        <Container className="flex flex-col items-center pb-16 pt-16 text-center sm:pb-24 sm:pt-28">
+      {/* Hero: the "Why vegan?" story teaser */}
+      <WhyVeganHero />
+
+      {/* Find a product */}
+      <section id="find" className="scroll-mt-20">
+        <Container className="flex flex-col items-center pb-12 pt-8 text-center sm:pb-16 sm:pt-12">
           <Eyebrow>Vegan directory · India</Eyebrow>
-          <h1 className="max-w-4xl text-[2.6rem] leading-[1.05] sm:text-7xl">
-            Vegan, <em className="text-brand-700">verified</em>,
-            <br className="hidden sm:block" /> one product at a time.
-          </h1>
-          <p className="mt-6 max-w-lg text-base leading-relaxed text-ink-muted sm:text-lg">
-            Fashion, accessories and beauty from Indian brands. Every listing shows how we know it is vegan, and when we last checked.
+          <h2 className="max-w-3xl text-[1.75rem] leading-[1.1] sm:text-4xl">
+            Find <em className="text-brand-700">vegan</em> products from Indian brands
+          </h2>
+          <p className="mt-3 max-w-lg text-sm leading-relaxed text-ink-muted sm:text-base">
+            Bags, shoes, wallets, clothes and beauty made without animals, all in one place. Search, compare and buy straight from the brand.
           </p>
-          <div className="mt-10 w-full max-w-xl">
+          <div className="mt-6 w-full max-w-xl">
             <SearchBox large />
           </div>
           <ul className="mt-6 flex flex-wrap justify-center gap-x-5 gap-y-2 text-sm text-ink-muted">
