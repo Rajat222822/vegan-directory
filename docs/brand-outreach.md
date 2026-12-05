@@ -14,8 +14,8 @@
 - `{{BRAND_PAGE}}`: हमारी साइट पर ब्रांड का पेज (नीचे टेबल में)
 - `{{PRODUCT_LIST}}`: हमारी साइट पर उनके प्रोडक्ट के लिंक
 - `{{YOUR_NAME}}`: आपका नाम
-- `{{CONTACT_EMAIL}}`: Vegan Duniya का ईमेल (जैसे hello@veganduniya.com; पहले बनाना होगा)
-- `{{INSTAGRAM}}`, `{{FACEBOOK}}`: अकाउंट बनने के बाद handle डालें। बनने तक वह पंक्ति हटा दें।
+- `hello.veganduniya@gmail.com`: Vegan Duniya का ईमेल (जैसे hello@veganduniya.com; पहले बनाना होगा)
+- `@vegan.duniya`, `{{FACEBOOK}}`: अकाउंट बनने के बाद handle डालें। बनने तक वह पंक्ति हटा दें।
 
 ---
 
@@ -57,8 +57,8 @@ Thank you for making vegan choices easier in India. We'd love to help more peopl
 Warm regards,
 {{YOUR_NAME}}
 Vegan Duniya
-https://veganduniya.com · {{CONTACT_EMAIL}}
-Instagram: {{INSTAGRAM}} · Facebook: {{FACEBOOK}}
+https://veganduniya.com · hello.veganduniya@gmail.com
+Instagram: @vegan.duniya
 
 ---
 
@@ -124,8 +124,8 @@ Find each brand's contact email on the "Contact" page of its website. Don't gues
 
 ## Before you send: checklist
 
-- [ ] Create the Vegan Duniya email address (for example with Zoho Mail free or Google Workspace on veganduniya.com) and send from it, not from a personal Gmail.
-- [ ] Create the Instagram and Facebook accounts, then add the handles to the template.
+- [x] Vegan Duniya email: hello.veganduniya@gmail.com (a custom hello@veganduniya.com address would look more professional later).
+- [x] Instagram: @vegan.duniya. Facebook page: not created yet.
 - [ ] Open each brand page and product link once to make sure it works.
 - [ ] Add a "For brands: correct or remove a listing" contact line on the website (Claude can add this).
 - [ ] Note who you contacted and when (`outreach_status` in Supabase).
