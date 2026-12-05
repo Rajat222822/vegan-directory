@@ -14,7 +14,6 @@
 - `{{BRAND_PAGE}}`: हमारी साइट पर ब्रांड का पेज (नीचे टेबल में)
 - `{{PRODUCT_LIST}}`: हमारी साइट पर उनके प्रोडक्ट के लिंक
 - `{{YOUR_NAME}}`: आपका नाम
-- `hello.veganduniya@gmail.com`: Vegan Duniya का ईमेल (जैसे hello@veganduniya.com; पहले बनाना होगा)
 - Instagram `@vegan.duniya` और ईमेल `hello.veganduniya@gmail.com` भरे जा चुके हैं। Facebook पेज बनने पर उसका लिंक जोड़ें।
 
 ---
