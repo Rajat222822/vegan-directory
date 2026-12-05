@@ -40,3 +40,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# vegan screening reports (local, may contain notes you do not want to publish)
+/vegan-reports/

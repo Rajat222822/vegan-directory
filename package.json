@@ -8,6 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "seed:sql": "node scripts/generate-sample-seed.mjs",
+    "vegan:check": "node scripts/vegan-check/check.mjs",
+    "vegan:test": "node --test scripts/vegan-check/check.test.mjs",
     "typecheck": "next typegen && tsc --noEmit"
   },
   "dependencies": {
