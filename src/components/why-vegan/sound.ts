@@ -3,7 +3,7 @@
  * No audio files: nothing to license, nothing to download.
  *
  * - "Today" bed: a low, uneasy drone with wind.
- * - "Vegan world" bed: a forest (stream, leaves, crickets, songbirds, a distant koel) over a soft warm chord.
+ * - "Vegan world" bed: only a forest (stream, leaves, crickets, songbirds, a distant koel). No music.
  * - Cues: whoosh (card arrives), boom (heavy fact), chime (hopeful fact), swell (the turn).
  *
  * Browsers only allow sound after a click, so start() must be called from a click handler.
@@ -56,7 +56,6 @@ export class StoryAudio {
     for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
 
     this.buildDark();
-    this.buildLight();
     this.buildForest();
     this.scheduleBirds();
     this.setMix(this.mix);
@@ -106,49 +105,6 @@ export class StoryAudio {
     src.connect(bp).connect(windGain).connect(this.darkBus);
     src.start();
   }
-
-  private buildLight() {
-    const ctx = this.ctx!;
-    // A major add9, gentle and open
-    const notes = [220, 277.18, 329.63, 493.88, 659.25];
-    const pad = ctx.createGain();
-    pad.gain.value = 0.035;
-    const lp = ctx.createBiquadFilter();
-    lp.type = "lowpass";
-    lp.frequency.value = 1800;
-    pad.connect(lp).connect(this.lightBus);
-    notes.forEach((f, i) => {
-      for (const det of [-4, 4]) {
-        const o = ctx.createOscillator();
-        o.type = i < 3 ? "triangle" : "sine";
-        o.frequency.value = f;
-        o.detune.value = det;
-        const g = ctx.createGain();
-        g.gain.value = 0.5;
-        // each voice breathes at its own speed
-        const trem = ctx.createOscillator();
-        trem.frequency.value = 0.08 + i * 0.03;
-        const tAmt = ctx.createGain();
-        tAmt.gain.value = 0.35;
-        trem.connect(tAmt).connect(g.gain);
-        trem.start();
-        o.connect(g).connect(pad);
-        o.start();
-      }
-    });
-    // airy shimmer
-    const src = ctx.createBufferSource();
-    src.buffer = this.noise;
-    src.loop = true;
-    const hp = ctx.createBiquadFilter();
-    hp.type = "highpass";
-    hp.frequency.value = 6000;
-    const sg = ctx.createGain();
-    sg.gain.value = 0.015;
-    src.connect(hp).connect(sg).connect(this.lightBus);
-    src.start();
-  }
-
 
   /** Forest bed for the vegan world: a stream, leaves in the breeze, distant crickets. */
   private buildForest() {
@@ -203,12 +159,12 @@ export class StoryAudio {
     pulse.type = "square";
     pulse.frequency.value = 14;
     const pulseAmt = ctx.createGain();
-    pulseAmt.gain.value = 0.004;
+    pulseAmt.gain.value = 0.002;
     pulse.connect(pulseAmt).connect(crGain.gain);
     const slow = ctx.createOscillator();
     slow.frequency.value = 0.5;
     const slowAmt = ctx.createGain();
-    slowAmt.gain.value = 0.003;
+    slowAmt.gain.value = 0.0015;
     slow.connect(slowAmt).connect(crGain.gain);
     pulse.start();
     slow.start();
