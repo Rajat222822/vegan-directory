@@ -10,6 +10,7 @@ import { Container } from "./Container";
 import { Faq } from "./Faq";
 import { FilterPanel } from "./FilterPanel";
 import { JsonLd } from "./JsonLd";
+import { ComingSoon } from "./ComingSoon";
 import { ProductGrid } from "./ProductCard";
 
 const VERIFY_FAQ: FaqItem = {
@@ -131,12 +132,12 @@ export async function CategoryView({
           <div className="mt-4">
             {shown.length ? (
               <ProductGrid products={shown} />
-            ) : (
+            ) : all.length ? (
               <p className="rounded-card bg-surface-muted p-6 text-ink-muted">
-                {all.length
-                  ? "No products match these filters. Try removing one."
-                  : "We are still verifying products for this category. Check back soon."}
+                No products match these filters. Try removing one.
               </p>
+            ) : (
+              <ComingSoon category={category.name} />
             )}
           </div>
         </section>

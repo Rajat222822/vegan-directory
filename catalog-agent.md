@@ -35,6 +35,7 @@ Context: users browse our site by category and are sent to the brand's own produ
    - **certified:** link to the PETA/Vegan Society/other certifier listing or certificate
    - **brand_declared:** link to the brand's own statement that the product is vegan, and the exact claim in a short note (under 15 words quoted, or paraphrase)
    - Never use "checked_by_us": only the owner sets that level.
+   Run the screening tool on every product page first: `node scripts/vegan-check/check.mjs <url>` (see README, "Vegan screening agent"). Its verdict is a starting point. You still open the doubtful pages yourself.
 5. Watch for vegan red flags and put them in `review_queue`: wool, silk, leather, suede, down, feathers, fur, beeswax, honey, lanolin, carmine/cochineal, collagen, shellac, animal glue, "vegan leather" without a stated material, products where only part of the range is vegan, claims that say "cruelty-free" only (not the same as vegan).
 6. Create or update `brands` (status `draft`) and `products` (status `pending_review`), then a `verifications` row (status `pending`).
 7. Check for duplicates and conflicts. If two sources disagree (for example, brand says vegan, certifier does not list it), do not pick one: flag it.

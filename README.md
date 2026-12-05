@@ -47,3 +47,22 @@ npm run typecheck
 npm run lint
 npm run build
 ```
+
+## Vegan screening agent
+
+Before any product is added, screen its brand page. The tool reads the brand's own product page,
+looks for animal-derived materials (leather, wool, silk, beeswax, lanolin, carmine, gelatin and more)
+and for the brand's own vegan claim, then writes a report. It never approves or publishes anything.
+
+```bash
+npm run vegan:check -- https://brand.example/products/some-wallet
+npm run vegan:check -- --file urls.txt --sql      # many pages, plus a draft SQL file
+npm run vegan:test                                 # self-tests, no internet needed
+```
+
+- Results: `likely_vegan` (brand claim + material stated + no red flag), `needs_review`, `not_vegan`, `insufficient_evidence`.
+- It respects `robots.txt`, waits 2 seconds between requests, and skips (never bypasses) logins, captchas and blocks.
+- `--sql` writes `drafts.sql` with only `pending` verifications and review-queue items for products that already exist as drafts. Read it before running it.
+- A "likely vegan" is a brand claim, not proof. The owner approves each verification by hand, and the database refuses to publish a product without an approved one.
+- In Claude Code, the `vegan-verifier` agent (`.claude/agents/vegan-verifier.md`) runs the tool and then reads the doubtful pages itself.
+
