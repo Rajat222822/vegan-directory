@@ -64,7 +64,6 @@ export function getSampleRows() {
     price_checked_at: `${p.checked_at}T00:00:00Z`,
     image_url: null,
     outbound_url: `https://example.com/${p.slug}`,
-    affiliate_url: null,
     availability: "in_stock",
     created_at: `${p.checked_at}T00:00:00Z`,
     updated_at: `${p.checked_at}T00:00:00Z`,

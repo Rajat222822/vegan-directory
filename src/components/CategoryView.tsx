@@ -15,11 +15,11 @@ import { ProductGrid } from "./ProductCard";
 
 const VERIFY_FAQ: FaqItem = {
   q: "How do you verify products are vegan?",
-  a: "Every product has a vegan badge showing one of three levels: Certified (third-party certification such as PETA-Approved Vegan or The Vegan Society), Brand-declared (the brand states it is vegan and we saved the source) or Checked by us (we reviewed the materials or ingredients). The badge shows the standard and the date it was checked, and we re-check every year. Products without evidence are not listed.",
+  a: "Every product has a vegan badge showing one of two levels: Certified (third-party certification such as PETA-Approved Vegan or The Vegan Society) or Brand-declared (the brand states it is vegan and we saved the source). The badge shows the standard and the date it was recorded, and we re-check every year. Products without evidence are not listed.",
 };
 
 function defaultIntro(name: string) {
-  return `Browse vegan ${name.toLowerCase()} from brands that sell in India. Every product here has a vegan badge that tells you how it was verified: certified by a third party, declared vegan by the brand, or checked by us. We list the material, the price as of our last check and the date the vegan status was confirmed, so you can compare options quickly. When you find something you like, the buy button takes you straight to the brand's own website. We do not sell anything ourselves, and paid placements are always labelled.`;
+  return `Browse vegan ${name.toLowerCase()} from brands that sell in India. Every product here has a vegan badge that tells you how it was verified: certified by a third party or declared vegan by the brand. We list the material, the price as of our last check and the date the vegan status was confirmed, so you can compare options quickly. When you find something you like, the buy button takes you straight to the brand's own website. We do not sell anything ourselves.`;
 }
 
 function defaultFaq(name: string): FaqItem[] {
@@ -36,7 +36,7 @@ function defaultFaq(name: string): FaqItem[] {
     },
     {
       q: "How are products chosen?",
-      a: "We only list a product when we have evidence that it is vegan. Sponsored placements, if any, are clearly labelled and never change the verification.",
+      a: "We only list a product when we have evidence that it is vegan.",
     },
   ];
 }

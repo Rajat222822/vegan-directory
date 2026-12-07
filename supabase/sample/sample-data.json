@@ -19,14 +19,14 @@
   "products": [
     { "slug": "sample-wallet-1", "name": "Sample Wallet 1", "brand": "sample-brand", "category": "wallets", "material": "Cork (sample)", "price_inr": 899, "level": "certified", "checked_at": "2026-11-20" },
     { "slug": "sample-wallet-2", "name": "Sample Wallet 2", "brand": "sample-brand", "category": "wallets", "material": "Plant-based leather (sample)", "price_inr": 1499, "level": "brand_declared", "checked_at": "2026-11-12" },
-    { "slug": "sample-wallet-3", "name": "Sample Wallet 3", "brand": "sample-brand-two", "category": "wallets", "material": "Cork (sample)", "price_inr": 2199, "level": "checked_by_us", "checked_at": "2026-10-30" },
+    { "slug": "sample-wallet-3", "name": "Sample Wallet 3", "brand": "sample-brand-two", "category": "wallets", "material": "Cork (sample)", "price_inr": 2199, "level": "brand_declared", "checked_at": "2026-10-30" },
     { "slug": "sample-wallet-4", "name": "Sample Wallet 4", "brand": "sample-brand-two", "category": "wallets", "material": "Recycled PET (sample)", "price_inr": 3299, "level": "brand_declared", "checked_at": "2026-10-18" },
     { "slug": "sample-bag-1", "name": "Sample Bag 1", "brand": "sample-brand", "category": "bags", "material": "Plant-based leather (sample)", "price_inr": 2799, "level": "certified", "checked_at": "2026-11-25" },
-    { "slug": "sample-bag-2", "name": "Sample Bag 2", "brand": "sample-brand-two", "category": "bags", "material": "Organic cotton canvas (sample)", "price_inr": 1299, "level": "checked_by_us", "checked_at": "2026-09-14" },
+    { "slug": "sample-bag-2", "name": "Sample Bag 2", "brand": "sample-brand-two", "category": "bags", "material": "Organic cotton canvas (sample)", "price_inr": 1299, "level": "brand_declared", "checked_at": "2026-09-14" },
     { "slug": "sample-bag-3", "name": "Sample Bag 3", "brand": "sample-brand", "category": "bags", "material": "Recycled PET (sample)", "price_inr": 5499, "level": "brand_declared", "checked_at": "2026-08-02" },
     { "slug": "sample-belt-1", "name": "Sample Belt 1", "brand": "sample-brand", "category": "belts", "material": "Cork (sample)", "price_inr": 999, "level": "brand_declared", "checked_at": "2026-11-05" },
     { "slug": "sample-sneaker-1", "name": "Sample Sneaker 1", "brand": "sample-brand-two", "category": "footwear", "material": "Recycled PET (sample)", "price_inr": 3999, "level": "certified", "checked_at": "2026-11-28" },
-    { "slug": "sample-sneaker-2", "name": "Sample Sneaker 2", "brand": "sample-brand", "category": "footwear", "material": "Organic cotton canvas (sample)", "price_inr": 2499, "level": "checked_by_us", "checked_at": "2026-10-09" },
+    { "slug": "sample-sneaker-2", "name": "Sample Sneaker 2", "brand": "sample-brand", "category": "footwear", "material": "Organic cotton canvas (sample)", "price_inr": 2499, "level": "brand_declared", "checked_at": "2026-10-09" },
     { "slug": "sample-tshirt-1", "name": "Sample T-Shirt 1", "brand": "sample-brand-two", "category": "clothing", "material": "Organic cotton (sample)", "price_inr": 699, "level": "brand_declared", "checked_at": "2026-09-27" },
     { "slug": "sample-face-cream-1", "name": "Sample Face Cream 1", "brand": "sample-brand", "category": "skincare", "material": null, "price_inr": 549, "level": "certified", "checked_at": "2026-11-15" }
   ],

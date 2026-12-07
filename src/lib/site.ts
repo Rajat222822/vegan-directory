@@ -5,7 +5,7 @@
 export const site = {
   name: "Vegan India Directory",
   shortName: "Vegan India",
-  tagline: "Vegan products from Indian brands, checked one by one.",
+  tagline: "Vegan products from Indian brands, with the source shown.",
   description:
     "A curated directory of vegan fashion, accessories, beauty and home products in India. Every product shows how its vegan status was verified.",
   url: (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/+$/, ""),
@@ -26,7 +26,6 @@ export const footerLinks = [
   { href: "/guides", label: "Guides" },
   { href: "/about", label: "About" },
   { href: "/list-your-brand", label: "List your brand" },
-  { href: "/affiliate-disclosure", label: "Affiliate disclosure" },
   { href: "/privacy", label: "Privacy" },
   { href: "/terms", label: "Terms" },
 ];
