@@ -16,13 +16,13 @@ import type { Brand, Catalog, Category, Guide, Product, ProductView, Verificatio
  *  - a product without such a verification, or whose brand is not published, is hidden
  */
 
-const LEVEL_RANK: Record<VerificationLevel, number> = { certified: 3, brand_declared: 2, checked_by_us: 1 };
+const LEVEL_RANK: Record<VerificationLevel, number> = { certified: 2, brand_declared: 1 };
 
-// Only the columns the site shows. Internal columns (contact email, affiliate terms, notes) are never requested.
+// Only the columns the site shows. Internal columns (contact email, notes) are never requested.
 const CATEGORY_COLS = "id, parent_id, slug, name, intro_copy, faq, sort_order";
 const BRAND_COLS = "id, slug, name, website_url, about, country, certifications, updated_at";
 const PRODUCT_COLS =
-  "id, slug, name, brand_id, category_id, description, material, price_inr, price_checked_at, image_url, outbound_url, affiliate_url, availability, created_at, updated_at";
+  "id, slug, name, brand_id, category_id, description, material, price_inr, price_checked_at, image_url, outbound_url, availability, created_at, updated_at";
 const VERIFICATION_COLS = "id, product_id, level, standard, evidence_url, evidence_note, checked_by, checked_at, expires_at";
 const GUIDE_COLS = "id, slug, title, body_md, product_ids, created_at, updated_at";
 
@@ -63,6 +63,7 @@ function buildCatalog(raw: RawRows, sampleMode: boolean): Catalog {
   const versByProduct = new Map<string, Verification[]>();
   for (const v of raw.verifications) {
     if (v.expires_at && v.expires_at < today) continue; // expired
+    if (!(v.level in LEVEL_RANK)) continue; // only "certified" and "brand_declared" count (older levels are ignored)
     const list = versByProduct.get(v.product_id) ?? [];
     list.push(v);
     versByProduct.set(v.product_id, list);
@@ -100,7 +101,7 @@ function buildCatalog(raw: RawRows, sampleMode: boolean): Catalog {
   };
 }
 
-const getCachedRows = unstable_cache(fetchFromSupabase, ["catalog-v2"], {
+const getCachedRows = unstable_cache(fetchFromSupabase, ["catalog-v3"], {
   revalidate: REVALIDATE_SECONDS,
   tags: ["catalog"],
 });

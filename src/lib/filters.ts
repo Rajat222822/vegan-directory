@@ -15,7 +15,7 @@ export const PRICE_BUCKETS = [
   { value: "over-5000", label: "Over ₹5,000", min: 5000.01, max: Infinity },
 ] as const;
 
-const LEVELS: VerificationLevel[] = ["certified", "brand_declared", "checked_by_us"];
+const LEVELS: VerificationLevel[] = ["certified", "brand_declared"];
 
 export type FilterKey = "brand" | "price" | "level" | "material";
 export type ActiveFilters = Partial<Record<FilterKey, string>>;

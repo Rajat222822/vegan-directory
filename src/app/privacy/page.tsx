@@ -26,8 +26,8 @@ export default function PrivacyPage() {
       </ul>
       <h2>Links to brand websites</h2>
       <p>
-        When you click a buy link, you leave our site. The brand&rsquo;s website, and any affiliate network in between,
-        have their own privacy policies and may use cookies to track the referral.
+        When you click a buy link, you leave our site. The brand&rsquo;s website has its own privacy policy
+        and may use cookies.
       </p>
       <h2>Your choices</h2>
       <p>You can ask us to delete your email address at any time. [Add contact details.]</p>

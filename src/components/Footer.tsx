@@ -19,7 +19,7 @@ export async function Footer() {
             <Link href="/" aria-label={`${site.name} home`} className="inline-block">
               <Image src="/logo.png" alt={site.name} width={720} height={292} className="h-12 w-auto" />
             </Link>
-            <p className="mt-3 font-display text-lg italic text-ink-muted">Checked one by one.</p>
+            <p className="mt-3 font-display text-lg italic text-ink-muted">Vegan, with the source shown.</p>
           </div>
           <nav aria-label="Footer">
             <ul className="grid grid-cols-2 gap-x-12 gap-y-3">

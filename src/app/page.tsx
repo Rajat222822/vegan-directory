@@ -28,7 +28,7 @@ export async function generateMetadata(): Promise<Metadata> {
   });
 }
 
-const LEVELS: VerificationLevel[] = ["certified", "brand_declared", "checked_by_us"];
+const LEVELS: VerificationLevel[] = ["certified", "brand_declared"];
 
 const BUDGETS = [
   { label: "Under ₹500", href: searchHref({ max: 500 }), test: (n: number) => n <= 500 },
@@ -218,14 +218,14 @@ export default async function HomePage() {
             <div>
               <Eyebrow>Our standard</Eyebrow>
               <h2 id="level-heading" className="max-w-xl text-3xl sm:text-4xl">
-                Three ways a product earns its badge
+                Two ways a product earns its badge
               </h2>
             </div>
             <Link href="/how-we-verify" className="text-sm text-ink-muted underline-offset-4 hover:text-ink hover:underline">
               How we verify →
             </Link>
           </div>
-          <ol className="mt-10 grid gap-10 md:grid-cols-3 md:gap-8">
+          <ol className="mt-10 grid gap-10 md:grid-cols-2 md:gap-8">
             {LEVELS.map((l, i) => {
               const n = products.filter((p) => p.verifications.some((v) => v.level === l)).length;
               return (
