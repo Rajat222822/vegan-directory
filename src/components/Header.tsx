@@ -27,7 +27,7 @@ export async function Header() {
           </ul>
         </nav>
         <div className="flex items-center gap-2 sm:gap-3">
-          <Link href="/search" aria-label="Search products" className="flex h-9 w-9 items-center justify-center rounded-full text-ink transition hover:bg-surface-muted">
+          <Link href="/search" aria-label="Search products" className="flex h-9 w-9 items-center justify-center rounded-full border border-ink/25 bg-surface text-ink transition hover:border-ink hover:bg-surface-muted active:scale-95 sm:h-10 sm:w-10">
             <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" aria-hidden="true" fill="none">
               <path d="m21 21-4.3-4.3M10.5 18a7.5 7.5 0 1 1 0-15 7.5 7.5 0 0 1 0 15Z" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
             </svg>
