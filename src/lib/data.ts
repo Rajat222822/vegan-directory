@@ -101,7 +101,7 @@ function buildCatalog(raw: RawRows, sampleMode: boolean): Catalog {
   };
 }
 
-const getCachedRows = unstable_cache(fetchFromSupabase, ["catalog-v2"], {
+const getCachedRows = unstable_cache(fetchFromSupabase, ["catalog-v3"], {
   revalidate: REVALIDATE_SECONDS,
   tags: ["catalog"],
 });
