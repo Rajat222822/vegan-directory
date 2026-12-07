@@ -501,7 +501,7 @@ export function WhyVeganStory() {
               </p>
             ))}
             <div
-              className={`mt-12 flex flex-col items-center gap-3 transition-opacity duration-700 ${gateReady ? "opacity-100" : "pointer-events-none opacity-0"}`}
+              className={`mt-12 flex flex-col items-center transition-opacity duration-700 ${gateReady ? "opacity-100" : "pointer-events-none opacity-0"}`}
             >
               <button
                 type="button"
@@ -511,12 +511,8 @@ export function WhyVeganStory() {
                 <span className="flex h-7 w-7 items-center justify-center rounded-full bg-black/85 text-[10px] text-white transition group-hover:scale-110">
                   &#9654;
                 </span>
-                Begin with sound
+                Let&apos;s begin the story
               </button>
-              <button type="button" onClick={() => void begin(false)} className="text-xs text-white/60 underline-offset-4 hover:text-white hover:underline">
-                Begin without sound
-              </button>
-              <p className="mt-2 text-[11px] uppercase tracking-[0.3em] text-white/35">Headphones recommended</p>
             </div>
           </div>
         </div>,
