@@ -262,34 +262,6 @@ export default async function HomePage() {
         ))}
       </Container>
 
-      {/* Principles */}
-      <Section aria-labelledby="pick-heading">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <Eyebrow>Trust, not guesswork</Eyebrow>
-            <h2 id="pick-heading" className="text-3xl sm:text-4xl">
-              How we pick products
-            </h2>
-          </div>
-          <Link href="/list-your-brand" className="text-sm text-ink-muted underline-offset-4 hover:text-ink hover:underline">
-            For brands: get listed →
-          </Link>
-        </div>
-        <ul className="mt-10 grid gap-10 sm:grid-cols-2 lg:grid-cols-4 lg:gap-8">
-          {[
-            ["Checked one by one", "Every product has its own vegan verification, not a blanket claim for a whole brand."],
-            ["Evidence saved", "Each badge points to a certificate, a brand statement or our review notes, with the date."],
-            ["Buy from the brand", "Buy buttons go to the brand's own shop. We never sell, take orders or hold stock."],
-            ["Re-checked yearly", "Verifications expire after a year and are hidden until we check them again."],
-          ].map(([t, d]) => (
-            <li key={t} className="border-t border-line pt-6">
-              <h3 className="text-xl">{t}</h3>
-              <p className="mt-3 text-[15px] leading-relaxed text-ink-muted">{d}</p>
-            </li>
-          ))}
-        </ul>
-      </Section>
-
       <ExploreAll rows={exploreRows} />
 
       {/* Newsletter */}
