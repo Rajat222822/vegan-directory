@@ -21,10 +21,7 @@ export function WhyVeganHero() {
 
       <div className="mx-auto flex max-w-page items-center gap-8 px-gutter py-8 sm:py-10">
         <div className="min-w-0 flex-1">
-          <p className="wvh-rise flex items-center gap-2.5 text-[10px] font-semibold uppercase tracking-[0.25em] text-white/65 sm:text-[11px]">
-            <span className="inline-flex h-1.5 w-1.5 rounded-full bg-orange-400 shadow-[0_0_10px_#fb923c]" />A 3-minute story · best with sound
-          </p>
-          <h1 id="hero-title" className="wvh-rise mt-3 font-display text-[1.75rem] font-normal leading-[1.1] text-white sm:text-4xl lg:text-[2.75rem]" style={{ animationDelay: "100ms" }}>
+          <h1 id="hero-title" className="wvh-rise font-display text-[1.75rem] font-normal leading-[1.1] text-white sm:text-4xl lg:text-[2.75rem]" style={{ animationDelay: "100ms" }}>
             Why does the world need to go{" "}
             <span className="bg-gradient-to-r from-orange-300 via-amber-200 to-emerald-300 bg-clip-text italic text-transparent">vegan?</span>
           </h1>
