@@ -4,7 +4,7 @@ import { absoluteUrl } from "@/lib/site";
 
 export const revalidate = 3600;
 
-const STATIC_PATHS = ["/how-we-verify", "/about", "/guides", "/affiliate-disclosure", "/privacy", "/terms", "/list-your-brand"];
+const STATIC_PATHS = ["/how-we-verify", "/about", "/guides", "/privacy", "/terms", "/list-your-brand"];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const catalog = await getCatalog();
