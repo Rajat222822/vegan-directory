@@ -1,9 +1,16 @@
 import Link from "next/link";
 import { footerLinks, site } from "@/lib/site";
 import { Container } from "./Container";
+import { getCatalog } from "@/lib/data";
+import { BrandsDrawer } from "./BrandsDrawer";
 import { LeafMark } from "./Header";
 
-export function Footer() {
+export async function Footer() {
+  const catalog = await getCatalog();
+  const brands = catalog.brands
+    .filter((b) => catalog.products.some((p) => p.brand.id === b.id))
+    .map((b) => ({ slug: b.slug, name: b.name }))
+    .sort((a, b) => a.name.localeCompare(b.name));
   return (
     <footer className="mt-section border-t border-line">
       <Container className="py-14 text-sm text-ink-muted">
@@ -24,6 +31,9 @@ export function Footer() {
                   </Link>
                 </li>
               ))}
+              <li>
+                <BrandsDrawer brands={brands} />
+              </li>
             </ul>
           </nav>
         </div>

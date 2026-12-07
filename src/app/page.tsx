@@ -8,7 +8,6 @@ import { organizationJsonLd, pageMeta, websiteJsonLd } from "@/lib/seo";
 import { site } from "@/lib/site";
 import type { ProductView, VerificationLevel } from "@/lib/types";
 import { Container, Section } from "@/components/Container";
-import { ExploreAll } from "@/components/ExploreAll";
 import { LeafMark } from "@/components/Header";
 import { JsonLd } from "@/components/JsonLd";
 import { ProductCard } from "@/components/ProductCard";
@@ -71,7 +70,6 @@ export default async function HomePage() {
 
   const materials = new Map<string, string>();
   for (const p of products) if (p.material) materials.set(slugify(p.material), p.material);
-  const brandsWithProducts = catalog.brands.filter((b) => products.some((p) => p.brand.id === b.id));
   const browseCategories = catalog.categories
     .filter((c) => c.parent_id)
     .concat(tops.filter((t) => childCategories(catalog, t).length === 0));
@@ -86,14 +84,6 @@ export default async function HomePage() {
     .filter((x) => x.n > 0)
     .sort((a, b) => b.n - a.n)
     .slice(0, 6);
-
-  const exploreRows = [
-    { label: "Category", links: catalog.categories.map((c) => ({ href: pathOf(c), label: c.name })) },
-    { label: "Verification", links: LEVELS.map((l) => ({ href: searchHref({ level: l }), label: LEVEL_LABEL[l] })) },
-    { label: "Budget", links: BUDGETS.map((b) => ({ href: b.href, label: b.label })) },
-    { label: "Material", links: [...materials].map(([slug, label]) => ({ href: searchHref({ material: slug }), label })) },
-    { label: "Brand", links: brandsWithProducts.map((b) => ({ href: `/brand/${b.slug}`, label: b.name })) },
-  ].filter((r) => r.links.length > 0);
 
   const features = [
     { href: searchHref({ sort: "new" }), kicker: "Just in", title: "Newly verified", note: plural(products.length), tone: "from-surface-tint to-brand-100" },
@@ -261,8 +251,6 @@ export default async function HomePage() {
           <Row key={c.id} id={`row-${c.slug}`} eyebrow="Category" title={c.name} href={`/c/${c.slug}`} items={productsInCategory(catalog, c)} />
         ))}
       </Container>
-
-      <ExploreAll rows={exploreRows} />
 
       {/* Newsletter */}
       <Container>
