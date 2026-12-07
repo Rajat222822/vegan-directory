@@ -3,8 +3,8 @@
  * (see site-blueprint.md section 11), so change them here when they are.
  */
 export const site = {
-  name: "Vegan India Directory",
-  shortName: "Vegan India",
+  name: "Vegan Duniya",
+  shortName: "Vegan Duniya",
   tagline: "Vegan products from Indian brands, checked one by one.",
   description:
     "A curated directory of vegan fashion, accessories, beauty and home products in India. Every product shows how its vegan status was verified.",
