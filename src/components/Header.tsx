@@ -26,14 +26,17 @@ export async function Header() {
             ))}
           </ul>
         </nav>
-        <div className="flex items-center gap-4">
-          <Link href="/list-your-brand" className="hidden whitespace-nowrap text-[13px] tracking-wide text-ink-muted hover:text-ink sm:inline">
-            List your brand
-          </Link>
+        <div className="flex items-center gap-2 sm:gap-3">
           <Link href="/search" aria-label="Search products" className="flex h-9 w-9 items-center justify-center rounded-full text-ink transition hover:bg-surface-muted">
             <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" aria-hidden="true" fill="none">
               <path d="m21 21-4.3-4.3M10.5 18a7.5 7.5 0 1 1 0-15 7.5 7.5 0 0 1 0 15Z" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
             </svg>
+          </Link>
+          <Link
+            href="/list-your-brand"
+            className="whitespace-nowrap rounded-pill bg-ink-dark px-3.5 py-2 text-[12px] font-medium tracking-wide text-surface no-underline transition hover:bg-brand-800 sm:px-5 sm:text-[13px]"
+          >
+            List your brand
           </Link>
         </div>
       </Container>
@@ -46,11 +49,6 @@ export async function Header() {
               </Link>
             </li>
           ))}
-          <li className="sm:hidden">
-            <Link href="/list-your-brand" className={navLink}>
-              List your brand
-            </Link>
-          </li>
         </ul>
       </nav>
     </header>
