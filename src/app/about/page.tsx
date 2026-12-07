@@ -19,7 +19,7 @@ export default function AboutPage() {
       <h2>What makes us different</h2>
       <ul>
         <li>
-          <strong>Every product is checked on its own.</strong> Many sites label a whole brand as vegan. We show the
+          <strong>Every product has its own badge.</strong> Many sites label a whole brand as vegan. We show the
           evidence for each product. <Link href="/how-we-verify">See how we verify</Link>.
         </li>
         <li>

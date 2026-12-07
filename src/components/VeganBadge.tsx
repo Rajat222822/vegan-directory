@@ -5,7 +5,6 @@ import type { Verification, VerificationLevel } from "@/lib/types";
 const STYLES: Record<VerificationLevel, string> = {
   certified: "bg-badge-certified-bg text-badge-certified",
   brand_declared: "bg-badge-declared-bg text-badge-declared",
-  checked_by_us: "bg-badge-checked-bg text-badge-checked",
 };
 
 function Check() {

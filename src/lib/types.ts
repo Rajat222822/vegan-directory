@@ -1,6 +1,6 @@
 // Types that mirror the public columns of schema.sql.
 
-export type VerificationLevel = "certified" | "brand_declared" | "checked_by_us";
+export type VerificationLevel = "certified" | "brand_declared";
 
 export interface FaqItem {
   q: string;

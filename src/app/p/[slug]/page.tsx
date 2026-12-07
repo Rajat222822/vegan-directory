@@ -41,7 +41,7 @@ export async function generateMetadata({ params }: PageProps<"/p/[slug]">): Prom
   const price = formatPrice(p.price_inr);
   return pageMeta({
     title: `${p.name} by ${p.brand.name}`,
-    description: `${p.name} by ${p.brand.name}${p.material ? `, made from ${p.material}` : ""}${price ? `, ${price}` : ""}. Vegan status verified, with the date we checked. Buy from the brand.`,
+    description: `${p.name} by ${p.brand.name}${p.material ? `, made from ${p.material}` : ""}${price ? `, ${price}` : ""}. Vegan status shown with its source and date. Buy from the brand.`,
     path: `/p/${p.slug}`,
     image: p.image_url,
     noindex: catalog.sampleMode,

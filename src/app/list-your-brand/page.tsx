@@ -25,8 +25,7 @@ export default function ListYourBrandPage() {
       <ul>
         <li>Your brand name, website and a short note about the brand.</li>
         <li>
-          Vegan evidence for each product: a certificate, or a public statement on your website, or a list of materials or
-          ingredients we can check. <Link href="/how-we-verify">See our verification levels</Link>.
+          Vegan evidence for each product: a certificate, or a public statement on your website saying the product is vegan. <Link href="/how-we-verify">See how we verify</Link>.
         </li>
         <li>Permission to use your product images, or a link to your media kit.</li>
         <li>Whether you run an affiliate programme.</li>

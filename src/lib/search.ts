@@ -15,7 +15,7 @@ export interface SearchParams {
   sort?: "new";
 }
 
-const LEVELS = ["certified", "brand_declared", "checked_by_us"];
+const LEVELS = ["certified", "brand_declared"];
 const STOP = new Set(["a", "an", "the", "for", "my", "of", "in", "and", "with", "me", "to", "vegan"]);
 
 export function parseSearch(sp: Record<string, string | string[] | undefined>): SearchParams {
