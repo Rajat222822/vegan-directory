@@ -6,11 +6,7 @@ import { Container } from "./Container";
 export async function Header() {
   const catalog = await getCatalog();
   const tops = topCategories(catalog);
-  const links = [
-    ...tops.map((c) => ({ href: `/c/${c.slug}`, label: c.name })),
-    { href: "/guides", label: "Guides" },
-    { href: "/how-we-verify", label: "How we verify" },
-  ];
+  const links = tops.map((c) => ({ href: `/c/${c.slug}`, label: c.name }));
   const navLink = "whitespace-nowrap text-[13px] tracking-wide text-ink-muted transition hover:text-ink";
   return (
     <header className="sticky top-0 z-40 border-b border-line/70 bg-surface/85 backdrop-blur-md">
