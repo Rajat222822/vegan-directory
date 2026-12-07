@@ -59,7 +59,6 @@ export default function HowWeVerifyPage() {
         <li>We do not test products or check ingredient lists ourselves. We rely on the certificate or the brand&rsquo;s own statement.</li>
         <li>We re-check every product at least once a year. Expired checks are hidden until re-checked.</li>
         <li>The final verification decision is always made by a person, never automatically.</li>
-        <li>Affiliate commissions and paid placements never change a verification. Paid placements are labelled.</li>
       </ul>
 
       <h2>Found a mistake?</h2>

@@ -18,8 +18,7 @@ export default function ListYourBrandPage() {
     >
       <h2>Listing is free</h2>
       <p>
-        We list products on merit. There is no fee to be listed. Optional sponsored placements may be offered later and
-        will always be labelled.
+        We list products on merit. There is no fee to be listed.
       </p>
       <h2>What we need from you</h2>
       <ul>
@@ -28,7 +27,6 @@ export default function ListYourBrandPage() {
           Vegan evidence for each product: a certificate, or a public statement on your website saying the product is vegan. <Link href="/how-we-verify">See how we verify</Link>.
         </li>
         <li>Permission to use your product images, or a link to your media kit.</li>
-        <li>Whether you run an affiliate programme.</li>
       </ul>
       <h2>Get in touch</h2>
       {site.contactEmail ? (

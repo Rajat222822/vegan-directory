@@ -18,11 +18,11 @@ import type { Brand, Catalog, Category, Guide, Product, ProductView, Verificatio
 
 const LEVEL_RANK: Record<VerificationLevel, number> = { certified: 2, brand_declared: 1 };
 
-// Only the columns the site shows. Internal columns (contact email, affiliate terms, notes) are never requested.
+// Only the columns the site shows. Internal columns (contact email, notes) are never requested.
 const CATEGORY_COLS = "id, parent_id, slug, name, intro_copy, faq, sort_order";
 const BRAND_COLS = "id, slug, name, website_url, about, country, certifications, updated_at";
 const PRODUCT_COLS =
-  "id, slug, name, brand_id, category_id, description, material, price_inr, price_checked_at, image_url, outbound_url, affiliate_url, availability, created_at, updated_at";
+  "id, slug, name, brand_id, category_id, description, material, price_inr, price_checked_at, image_url, outbound_url, availability, created_at, updated_at";
 const VERIFICATION_COLS = "id, product_id, level, standard, evidence_url, evidence_note, checked_by, checked_at, expires_at";
 const GUIDE_COLS = "id, slug, title, body_md, product_ids, created_at, updated_at";
 

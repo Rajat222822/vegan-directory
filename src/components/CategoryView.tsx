@@ -19,7 +19,7 @@ const VERIFY_FAQ: FaqItem = {
 };
 
 function defaultIntro(name: string) {
-  return `Browse vegan ${name.toLowerCase()} from brands that sell in India. Every product here has a vegan badge that tells you how it was verified: certified by a third party or declared vegan by the brand. We list the material, the price as of our last check and the date the vegan status was confirmed, so you can compare options quickly. When you find something you like, the buy button takes you straight to the brand's own website. We do not sell anything ourselves, and paid placements are always labelled.`;
+  return `Browse vegan ${name.toLowerCase()} from brands that sell in India. Every product here has a vegan badge that tells you how it was verified: certified by a third party or declared vegan by the brand. We list the material, the price as of our last check and the date the vegan status was confirmed, so you can compare options quickly. When you find something you like, the buy button takes you straight to the brand's own website. We do not sell anything ourselves.`;
 }
 
 function defaultFaq(name: string): FaqItem[] {
@@ -36,7 +36,7 @@ function defaultFaq(name: string): FaqItem[] {
     },
     {
       q: "How are products chosen?",
-      a: "We only list a product when we have evidence that it is vegan. Sponsored placements, if any, are clearly labelled and never change the verification.",
+      a: "We only list a product when we have evidence that it is vegan.",
     },
   ];
 }

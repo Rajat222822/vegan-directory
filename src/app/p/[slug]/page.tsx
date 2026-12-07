@@ -5,7 +5,6 @@ import { getCatalog, productCategoryPath } from "@/lib/data";
 import { availabilityLabel, formatDate, formatPrice } from "@/lib/format";
 import { pageMeta, productJsonLd } from "@/lib/seo";
 import type { Catalog, ProductView } from "@/lib/types";
-import { AffiliateNote } from "@/components/AffiliateNote";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { Container } from "@/components/Container";
 import { JsonLd } from "@/components/JsonLd";
@@ -56,7 +55,7 @@ export default async function ProductPage({ params }: PageProps<"/p/[slug]">) {
 
   const price = formatPrice(p.price_inr);
   const priceDate = formatDate(p.price_checked_at);
-  const buyUrl = p.affiliate_url || p.outbound_url;
+  const buyUrl = p.outbound_url;
   const crumbs = [{ name: "Home", path: "/" }];
   if (p.parentCategory) crumbs.push({ name: p.parentCategory.name, path: `/c/${p.parentCategory.slug}` });
   crumbs.push({ name: p.category.name, path: productCategoryPath(p) });
@@ -119,14 +118,13 @@ export default async function ProductPage({ params }: PageProps<"/p/[slug]">) {
             <a
               href={buyUrl}
               target="_blank"
-              rel="sponsored noopener"
+              rel="noopener"
               className="inline-flex items-center justify-center gap-2 rounded-pill bg-ink-dark px-6 py-4 text-center font-medium text-surface transition hover:bg-brand-800"
             >
               Buy at {p.brand.name}
               <span aria-hidden="true">↗</span>
               <span className="sr-only">(opens in a new tab)</span>
             </a>
-            <AffiliateNote />
           </div>
         </div>
       </div>

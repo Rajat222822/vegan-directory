@@ -26,7 +26,6 @@ export const footerLinks = [
   { href: "/guides", label: "Guides" },
   { href: "/about", label: "About" },
   { href: "/list-your-brand", label: "List your brand" },
-  { href: "/affiliate-disclosure", label: "Affiliate disclosure" },
   { href: "/privacy", label: "Privacy" },
   { href: "/terms", label: "Terms" },
 ];

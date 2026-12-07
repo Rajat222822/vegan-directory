@@ -52,7 +52,6 @@ export interface Product {
   price_checked_at: string | null;
   image_url: string | null;
   outbound_url: string;
-  affiliate_url: string | null;
   availability: string | null;
   created_at: string | null;
   updated_at: string | null;

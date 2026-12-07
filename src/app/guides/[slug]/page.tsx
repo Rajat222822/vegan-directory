@@ -6,7 +6,6 @@ import { formatDate } from "@/lib/format";
 import { extractFaq, guideSummary, splitGuide } from "@/lib/guides";
 import { faqJsonLd, itemListJsonLd, pageMeta } from "@/lib/seo";
 import { absoluteUrl } from "@/lib/site";
-import { AffiliateNote } from "@/components/AffiliateNote";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { Container } from "@/components/Container";
 import { JsonLd } from "@/components/JsonLd";
@@ -73,11 +72,6 @@ export default async function GuidePage({ params }: PageProps<"/guides/[slug]">)
           <p className="mt-2 text-sm text-ink-subtle">
             Updated <time dateTime={g.updated_at}>{formatDate(g.updated_at)}</time>
           </p>
-        )}
-        {allProducts.length > 0 && (
-          <div className="mt-4">
-            <AffiliateNote />
-          </div>
         )}
         <div className="prose-body mt-8">
           {blocks.map((b, i) => {
