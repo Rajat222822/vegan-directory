@@ -167,7 +167,7 @@ export function SearchBoxClient({ index, defaultValue = "", large = false }: { i
       </div>
 
       {show && (
-        <div className="absolute inset-x-0 top-full z-50 mt-2 overflow-hidden rounded-card border border-line bg-surface text-left shadow-[0_12px_40px_rgba(0,0,0,.12)]">
+        <div onMouseDown={(e) => e.preventDefault()} className="absolute inset-x-0 top-full z-50 mt-2 overflow-hidden rounded-card border border-line bg-surface text-left shadow-[0_12px_40px_rgba(0,0,0,.12)]">
           <ul id={listId} role="listbox" aria-label="Suggestions" className="max-h-[70vh] overflow-y-auto py-2">
             {searches.length > 0 && (
               <li role="presentation" className="px-4 pb-1 pt-1 text-[11px] uppercase tracking-[0.14em] text-ink-subtle">

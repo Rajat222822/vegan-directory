@@ -15,7 +15,10 @@ export async function SearchBox({ defaultValue = "", large = false }: { defaultV
     terms: [
       ...catalog.categories
         .filter((c) => catalog.products.some((p) => p.category.id === c.id || p.parentCategory?.id === c.id))
-        .map((c) => ({ label: c.name, kind: "Category", href: searchHref({ q: c.name }) })),
+        .map((c) => {
+          const parent = c.parent_id ? catalog.categories.find((x) => x.id === c.parent_id) : null;
+          return { label: c.name, kind: "Category", href: parent ? `/c/${parent.slug}/${c.slug}` : `/c/${c.slug}` };
+        }),
       ...catalog.brands.filter((b) => used.has(b.id)).map((b) => ({ label: b.name, kind: "Brand", href: `/brand/${b.slug}` })),
       ...[...materials].map(([slug, label]) => ({ label, kind: "Material", href: searchHref({ material: slug }) })),
     ],
