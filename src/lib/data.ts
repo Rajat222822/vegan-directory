@@ -3,7 +3,7 @@ import { unstable_cache } from "next/cache";
 import { getSupabase, isSupabaseConfigured } from "./supabase";
 import { getSampleRows } from "./sample-fallback";
 import { REVALIDATE_SECONDS } from "./site";
-import type { Brand, Catalog, Category, Guide, Product, ProductView, Verification, VerificationLevel } from "./types";
+import type { Brand, Catalog, Category, Product, ProductView, Verification, VerificationLevel } from "./types";
 
 /*
  * All public data is loaded in one go and joined in memory. With 40-60 products
@@ -24,26 +24,23 @@ const BRAND_COLS = "id, slug, name, website_url, about, country, certifications,
 const PRODUCT_COLS =
   "id, slug, name, brand_id, category_id, description, material, price_inr, price_checked_at, image_url, outbound_url, availability, created_at, updated_at";
 const VERIFICATION_COLS = "id, product_id, level, standard, evidence_url, evidence_note, checked_by, checked_at, expires_at";
-const GUIDE_COLS = "id, slug, title, body_md, product_ids, created_at, updated_at";
 
 interface RawRows {
   categories: Category[];
   brands: Brand[];
   products: Product[];
   verifications: Verification[];
-  guides: Guide[];
 }
 
 async function fetchFromSupabase(): Promise<RawRows> {
   const sb = getSupabase();
-  const [categories, brands, products, verifications, guides] = await Promise.all([
+  const [categories, brands, products, verifications] = await Promise.all([
     sb.from("categories").select(CATEGORY_COLS).order("sort_order"),
     sb.from("brands").select(BRAND_COLS).eq("status", "published"),
     sb.from("products").select(PRODUCT_COLS).eq("status", "published"),
     sb.from("verifications").select(VERIFICATION_COLS).eq("status", "approved"),
-    sb.from("guides").select(GUIDE_COLS).eq("status", "published"),
   ]);
-  for (const r of [categories, brands, products, verifications, guides]) {
+  for (const r of [categories, brands, products, verifications]) {
     if (r.error) throw new Error(`Supabase error: ${r.error.message}`);
   }
   return {
@@ -51,7 +48,6 @@ async function fetchFromSupabase(): Promise<RawRows> {
     brands: (brands.data ?? []) as Brand[],
     products: (products.data ?? []) as Product[],
     verifications: (verifications.data ?? []) as Verification[],
-    guides: (guides.data ?? []) as Guide[],
   };
 }
 
@@ -96,7 +92,6 @@ function buildCatalog(raw: RawRows, sampleMode: boolean): Catalog {
     categories: [...raw.categories].sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0)),
     brands: raw.brands,
     products,
-    guides: raw.guides,
     sampleMode,
   };
 }

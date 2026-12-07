@@ -4,7 +4,7 @@ import { absoluteUrl } from "@/lib/site";
 
 export const revalidate = 3600;
 
-const STATIC_PATHS = ["/how-we-verify", "/about", "/guides", "/privacy", "/terms", "/list-your-brand"];
+const STATIC_PATHS = ["/how-we-verify", "/about", "/privacy", "/terms", "/list-your-brand"];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const catalog = await getCatalog();
@@ -28,11 +28,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...catalog.brands
       .filter((b) => brandIdsWithProducts.has(b.id))
       .map((b) => ({ url: absoluteUrl(`/brand/${b.slug}`), lastModified: lastMod(b.updated_at), priority: 0.5 })),
-    ...catalog.guides.map((g) => ({
-      url: absoluteUrl(`/guides/${g.slug}`),
-      lastModified: lastMod(g.updated_at),
-      priority: 0.6,
-    })),
     ...STATIC_PATHS.map((p) => ({ url: absoluteUrl(p), priority: 0.3 })),
   ];
 }
