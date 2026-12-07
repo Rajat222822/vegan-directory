@@ -27,15 +27,6 @@ export function Footer() {
             </ul>
           </nav>
         </div>
-        <p className="mt-12 border-t border-line pt-6 text-xs leading-relaxed text-ink-subtle">
-          Every product is sold by its brand on the brand&rsquo;s own site. Prices are shown as of the date we last checked
-          and may have changed. Some links are affiliate links; we may earn a commission at no extra cost to you. This never
-          changes how we verify products.{" "}
-          <Link href="/affiliate-disclosure" className="underline underline-offset-2">
-            Affiliate disclosure
-          </Link>
-          .
-        </p>
       </Container>
     </footer>
   );
