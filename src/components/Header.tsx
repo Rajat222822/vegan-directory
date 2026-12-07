@@ -3,29 +3,19 @@ import Link from "next/link";
 import { getCatalog, topCategories } from "@/lib/data";
 import { site } from "@/lib/site";
 import { Container } from "./Container";
+import { NavPills } from "./NavPills";
 
 export async function Header() {
   const catalog = await getCatalog();
   const tops = topCategories(catalog);
   const links = tops.map((c) => ({ href: `/c/${c.slug}`, label: c.name }));
-  const navLink = "whitespace-nowrap text-[13px] tracking-wide text-ink-muted transition hover:text-ink";
   return (
     <header className="sticky top-0 z-40 border-b border-line/70 bg-surface/85 backdrop-blur-md">
       <Container className="flex h-16 items-center justify-between gap-6">
         <Link href="/" aria-label={`${site.name} home`} className="flex shrink-0 items-center no-underline">
           <Image src="/logo.png" alt={site.name} width={720} height={292} priority className="h-10 w-auto sm:h-12" />
         </Link>
-        <nav aria-label="Main" className="hidden lg:block">
-          <ul className="flex items-center gap-7">
-            {links.map((l) => (
-              <li key={l.href}>
-                <Link href={l.href} className={navLink}>
-                  {l.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
+        <NavPills links={links} label="Main" className="hidden lg:block" />
         <div className="flex items-center gap-2 sm:gap-3">
           <Link href="/search" aria-label="Search products" className="flex h-9 w-9 items-center justify-center rounded-full border border-ink/25 bg-surface text-ink transition hover:border-ink hover:bg-surface-muted active:scale-95 sm:h-10 sm:w-10">
             <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" aria-hidden="true" fill="none">
@@ -40,17 +30,7 @@ export async function Header() {
           </Link>
         </div>
       </Container>
-      <nav aria-label="Main (mobile)" className="lg:hidden">
-        <ul className="flex gap-6 overflow-x-auto px-gutter pb-3 [scrollbar-width:none]">
-          {links.map((l) => (
-            <li key={l.href}>
-              <Link href={l.href} className={navLink}>
-                {l.label}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </nav>
+      <NavPills links={links} label="Main (mobile)" className="overflow-x-auto px-gutter pb-3 lg:hidden [scrollbar-width:none]" />
     </header>
   );
 }
