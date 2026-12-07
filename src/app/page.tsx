@@ -30,7 +30,6 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 const LEVELS: VerificationLevel[] = ["certified", "brand_declared", "checked_by_us"];
-const POPULAR = ["Cork wallets", "Bags under 3000", "Certified sneakers", "Organic cotton", "Skincare"];
 
 const BUDGETS = [
   { label: "Under ₹500", href: searchHref({ max: 500 }), test: (n: number) => n <= 500 },
@@ -81,6 +80,13 @@ export default async function HomePage() {
     return parent ? `/c/${parent.slug}/${c.slug}` : `/c/${c.slug}`;
   };
 
+  // "Popular" shows only categories that really have products, busiest first.
+  const popular = browseCategories
+    .map((c) => ({ c, n: productsInCategory(catalog, c).length }))
+    .filter((x) => x.n > 0)
+    .sort((a, b) => b.n - a.n)
+    .slice(0, 6);
+
   const exploreRows = [
     { label: "Category", links: catalog.categories.map((c) => ({ href: pathOf(c), label: c.name })) },
     { label: "Verification", links: LEVELS.map((l) => ({ href: searchHref({ level: l }), label: LEVEL_LABEL[l] })) },
@@ -119,16 +125,18 @@ export default async function HomePage() {
           <div className="mt-6 w-full max-w-xl">
             <SearchBox large />
           </div>
-          <ul className="mt-6 flex flex-wrap justify-center gap-x-5 gap-y-2 text-sm text-ink-muted">
-            <li className="text-ink-subtle">Popular:</li>
-            {POPULAR.map((q) => (
-              <li key={q}>
-                <Link href={searchHref({ q: q.toLowerCase() })} className="underline-offset-4 transition hover:text-ink hover:underline">
-                  {q}
-                </Link>
-              </li>
-            ))}
-          </ul>
+          {popular.length > 0 && (
+            <ul className="mt-6 flex flex-wrap justify-center gap-x-5 gap-y-2 text-sm text-ink-muted">
+              <li className="text-ink-subtle">Popular:</li>
+              {popular.map(({ c }) => (
+                <li key={c.id}>
+                  <Link href={pathOf(c)} className="underline-offset-4 transition hover:text-ink hover:underline">
+                    {c.name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
         </Container>
       </section>
 
