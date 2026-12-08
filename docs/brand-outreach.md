@@ -46,7 +46,6 @@ We want every detail to be correct. Could you reply with any of the following?
 3. Glue, thread, lining and dyes: are these animal-free too? This helps us move products to "Checked by us".
 4. Other vegan products you would like us to add.
 5. A short line about your brand (founder story, where you make your products) for your brand page.
-6. Whether you run an affiliate or partner programme.
 
 **Don't want to be listed?**
 No problem at all. Just reply with "remove" and we will take down your brand and all its products within 48 hours, no questions asked.
