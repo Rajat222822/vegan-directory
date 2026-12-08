@@ -87,7 +87,10 @@ export default async function HomePage() {
 
   const features = [
     { href: searchHref({ sort: "new" }), kicker: "Just in", title: "Newly verified", note: plural(products.length), tone: "from-surface-tint to-brand-100" },
-    { href: searchHref({ level: "certified" }), kicker: "Highest trust", title: "Certified vegan", note: plural(certified.length), tone: "from-brand-100 to-brand-200" },
+    // Shown only once at least one product is certified, so the card never promises what we do not have.
+    ...(certified.length > 0
+      ? [{ href: searchHref({ level: "certified" }), kicker: "Highest trust", title: "Certified vegan", note: plural(certified.length), tone: "from-brand-100 to-brand-200" }]
+      : []),
     {
       href: searchHref({ max: 1000 }),
       kicker: "Small budgets",
@@ -132,7 +135,7 @@ export default async function HomePage() {
 
       {/* Featured collections */}
       <Container>
-        <ul className="grid gap-4 md:grid-cols-3 md:gap-6">
+        <ul className={`grid gap-4 md:gap-6 ${features.length === 3 ? "md:grid-cols-3" : "md:grid-cols-2"}`}>
           {features.map((f) => (
             <li key={f.title}>
               <Link
