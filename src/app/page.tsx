@@ -41,7 +41,7 @@ const BUDGETS = [
 const plural = (n: number) => `${n} ${n === 1 ? "product" : "products"}`;
 
 function Eyebrow({ children }: { children: React.ReactNode }) {
-  return <p className="mb-2 text-[11px] uppercase tracking-[0.18em] text-ink-subtle">{children}</p>;
+  return <p className="eyebrow mb-2">{children}</p>;
 }
 
 function Row({ id, title, eyebrow, href, items }: { id: string; title: string; eyebrow?: string; href: string; items: ProductView[] }) {
@@ -135,7 +135,7 @@ export default async function HomePage() {
 
       {/* Featured collections */}
       <Container>
-        <ul className={`grid gap-4 md:gap-6 ${features.length === 3 ? "md:grid-cols-3" : "md:grid-cols-2"}`}>
+        <ul className={`reveal grid gap-4 md:gap-6 ${features.length === 3 ? "md:grid-cols-3" : "md:grid-cols-2"}`}>
           {features.map((f) => (
             <li key={f.title}>
               <Link
@@ -195,7 +195,7 @@ export default async function HomePage() {
         <h2 id="budget-heading" className="text-3xl sm:text-4xl">
           Find your budget
         </h2>
-        <ul className="mt-8 grid grid-cols-2 gap-px overflow-hidden rounded-card border border-line bg-line md:grid-cols-5">
+        <ul className="reveal mt-8 grid grid-cols-2 gap-px overflow-hidden rounded-card border border-line bg-line md:grid-cols-5">
           {BUDGETS.map((b) => {
             const n = products.filter((p) => p.price_inr !== null && b.test(p.price_inr)).length;
             return (
@@ -228,7 +228,7 @@ export default async function HomePage() {
               How we verify →
             </Link>
           </div>
-          <ol className="mt-10 grid gap-10 md:grid-cols-2 md:gap-8">
+          <ol className="reveal mt-10 grid gap-10 md:grid-cols-2 md:gap-8">
             {LEVELS.map((l, i) => {
               const n = products.filter((p) => p.verifications.some((v) => v.level === l)).length;
               return (

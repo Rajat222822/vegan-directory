@@ -8,6 +8,8 @@ import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { Container } from "@/components/Container";
 import { ProductGrid } from "@/components/ProductCard";
 import { SearchBox } from "@/components/SearchBox";
+import { SortBar } from "@/components/SortBar";
+import { SORT_OPTIONS } from "@/lib/sort";
 
 export const metadata: Metadata = pageMeta({
   title: "Search Vegan Products",
@@ -33,7 +35,7 @@ export default async function SearchPage({ searchParams }: PageProps<"/search">)
   if (params.min) chips.push({ label: `₹${params.min.toLocaleString("en-IN")} and above`, without: drop("min") });
   if (params.material) chips.push({ label: `Material: ${params.material.replace(/-/g, " ")}`, without: drop("material") });
   if (brandName) chips.push({ label: brandName, without: drop("brand") });
-  if (params.sort) chips.push({ label: "Newest first", without: drop("sort") });
+  if (params.sort) chips.push({ label: `Sorted: ${SORT_OPTIONS.find((o) => o.key === params.sort)?.label ?? params.sort}`, without: drop("sort") });
 
   return (
     <Container className="pt-6">
@@ -55,16 +57,43 @@ export default async function SearchPage({ searchParams }: PageProps<"/search">)
           ))}
         </ul>
       )}
-      <p className="mt-6 text-sm text-ink-muted" aria-live="polite">
-        {results.length} {results.length === 1 ? "product" : "products"}
-      </p>
+      <div className="mt-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+        <p className="text-sm text-ink-muted" aria-live="polite">
+          {results.length} {results.length === 1 ? "product" : "products"}
+        </p>
+        {results.length > 1 && (
+          <SortBar
+            current={params.sort}
+            hrefFor={(k) => {
+              const c = { ...params };
+              delete c.sort;
+              return searchHref(k ? { ...c, sort: k } : c);
+            }}
+          />
+        )}
+      </div>
       <div className="mt-4">
         {results.length ? (
           <ProductGrid products={results} headingLevel="h2" />
         ) : (
-          <p className="rounded-card bg-surface-muted p-6 text-ink-muted">
-            Nothing matched. Try fewer words, or <Link href="/search" className="underline">browse everything</Link>.
-          </p>
+          <div className="rounded-card bg-surface-muted p-8 text-center">
+            <p className="font-display text-2xl">Nothing matched{params.q ? ` “${params.q}”` : ""}</p>
+            <p className="mx-auto mt-2 max-w-md text-ink-muted">Try fewer or simpler words, check the spelling, or start from a category.</p>
+            <ul className="mt-5 flex flex-wrap justify-center gap-2">
+              {catalog.categories
+                .filter((c) => !c.parent_id && catalog.products.some((p) => p.category.id === c.id || p.parentCategory?.id === c.id))
+                .map((c) => (
+                  <li key={c.id}>
+                    <Link href={`/c/${c.slug}`} className="inline-block rounded-pill border border-line bg-surface px-4 py-1.5 text-sm text-ink-muted no-underline transition hover:border-ink/30 hover:text-ink">
+                      {c.name}
+                    </Link>
+                  </li>
+                ))}
+            </ul>
+            <Link href="/search" className="mt-5 inline-block text-sm font-medium text-brand-700 underline">
+              Browse everything
+            </Link>
+          </div>
         )}
       </div>
     </Container>

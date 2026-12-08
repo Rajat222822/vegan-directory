@@ -4,7 +4,7 @@ import { BlogCover } from "./BlogCover";
 
 export function BlogCard({ post, featured = false }: { post: BlogPost; featured?: boolean }) {
   return (
-    <article className={`group relative flex ${featured ? "flex-col gap-6 md:flex-row md:items-center md:gap-10" : "flex-col"}`}>
+    <article className={`reveal group relative flex ${featured ? "flex-col gap-6 md:flex-row md:items-center md:gap-10" : "flex-col"}`}>
       <div className={`overflow-hidden rounded-card ${featured ? "md:w-3/5" : ""}`}>
         <div className="transition duration-500 group-hover:scale-[1.02]">
           <BlogCover post={post} size={featured ? "hero" : "card"} />

@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { categoryPath, childCategories, getCatalog, productsInCategory } from "@/lib/data";
 import { applyFilters, buildFacets, parseFilters } from "@/lib/filters";
 import { collectionPageJsonLd, pageMeta } from "@/lib/seo";
+import { parseSortKey, sortProducts } from "@/lib/sort";
 import type { Catalog, Category, FaqItem } from "@/lib/types";
 import { Breadcrumbs } from "./Breadcrumbs";
 import { Container } from "./Container";
@@ -12,6 +13,7 @@ import { FilterPanel } from "./FilterPanel";
 import { JsonLd } from "./JsonLd";
 import { ComingSoon } from "./ComingSoon";
 import { ProductGrid } from "./ProductCard";
+import { SortBar } from "./SortBar";
 
 const VERIFY_FAQ: FaqItem = {
   q: "How do you verify products are vegan?",
@@ -87,7 +89,8 @@ export async function CategoryView({
   const path = categoryPath(category, parent);
   const all = productsInCategory(catalog, category);
   const active = parseFilters(searchParams);
-  const shown = applyFilters(all, active);
+  const sort = parseSortKey(searchParams.sort);
+  const shown = sortProducts(applyFilters(all, active), sort);
   const facets = buildFacets(all, active);
   const subs = parent ? [] : childCategories(catalog, category);
   const intro = category.intro_copy?.trim() || defaultIntro(category.name);
@@ -124,18 +127,35 @@ export async function CategoryView({
       )}
 
       <div className="mt-8 grid gap-6 lg:grid-cols-[15rem_1fr] lg:gap-10">
-        <FilterPanel facets={facets} active={active} basePath={path} />
+        <FilterPanel facets={facets} active={active} basePath={path} sort={sort} />
         <section aria-labelledby="results-heading">
-          <h2 id="results-heading" className="text-sm text-ink-muted" aria-live="polite">
-            {shown.length} {shown.length === 1 ? "product" : "products"}
-          </h2>
+          <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+            <h2 id="results-heading" className="text-sm text-ink-muted" aria-live="polite">
+              {shown.length} {shown.length === 1 ? "product" : "products"}
+            </h2>
+            {all.length > 1 && (
+              <SortBar
+                current={sort}
+                hrefFor={(k) => {
+                  const q = new URLSearchParams(active as Record<string, string>);
+                  if (k) q.set("sort", k);
+                  const s = q.toString();
+                  return s ? `${path}?${s}` : path;
+                }}
+              />
+            )}
+          </div>
           <div className="mt-4">
             {shown.length ? (
               <ProductGrid products={shown} />
             ) : all.length ? (
-              <p className="rounded-card bg-surface-muted p-6 text-ink-muted">
-                No products match these filters. Try removing one.
-              </p>
+              <div className="rounded-card bg-surface-muted p-8 text-center">
+                <p className="font-display text-2xl">No products match these filters</p>
+                <p className="mt-2 text-ink-muted">Try removing one, or start again.</p>
+                <Link href={path} className="mt-5 inline-block rounded-pill bg-ink-dark px-6 py-3 text-sm font-medium text-surface no-underline transition hover:bg-brand-800">
+                  Clear all filters
+                </Link>
+              </div>
             ) : (
               <ComingSoon category={category.name} />
             )}

@@ -1,3 +1,4 @@
+import { SavedLink } from "./SavedLink";
 import Image from "next/image";
 import Link from "next/link";
 import { getCatalog, topCategories } from "@/lib/data";
@@ -22,6 +23,7 @@ export async function Header() {
               <path d="m21 21-4.3-4.3M10.5 18a7.5 7.5 0 1 1 0-15 7.5 7.5 0 0 1 0 15Z" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
             </svg>
           </Link>
+          <SavedLink />
           <Link
             href="/list-your-brand"
             className="whitespace-nowrap rounded-pill bg-ink-dark px-3.5 py-2 text-[12px] font-medium tracking-wide text-surface no-underline transition hover:bg-brand-800 sm:px-5 sm:text-[13px]"
