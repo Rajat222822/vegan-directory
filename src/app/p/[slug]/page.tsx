@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SaveButton } from "@/components/SaveButton";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { getCatalog, productCategoryPath } from "@/lib/data";
@@ -115,6 +116,7 @@ export default async function ProductPage({ params }: PageProps<"/p/[slug]">) {
           {p.description && <p className="text-ink-muted">{p.description}</p>}
 
           <div className="flex flex-col gap-2">
+            <SaveButton slug={p.slug} name={p.name} variant="full" />
             <a
               href={buyUrl}
               target="_blank"

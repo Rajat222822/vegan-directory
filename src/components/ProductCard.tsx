@@ -2,6 +2,7 @@ import Link from "next/link";
 import { formatPrice, LEVEL_SHORT } from "@/lib/format";
 import type { ProductView } from "@/lib/types";
 import { ProductImage } from "./ProductImage";
+import { SaveButton } from "./SaveButton";
 
 /** Editorial product card: image first, quiet text, small vegan badge on the image. */
 export function ProductCard({ product, headingLevel = "h3" }: { product: ProductView; headingLevel?: "h2" | "h3" }) {
@@ -9,7 +10,8 @@ export function ProductCard({ product, headingLevel = "h3" }: { product: Product
   const price = formatPrice(product.price_inr);
   return (
     <article className="group relative flex flex-col">
-      <div className="relative overflow-hidden rounded-card">
+      <div className="relative overflow-hidden rounded-card shadow-card transition duration-300 group-hover:shadow-[0_10px_30px_rgba(27,29,25,.10)]">
+        <SaveButton slug={product.slug} name={product.name} className="absolute right-3 top-3 z-10" />
         <ProductImage
           src={product.image_url}
           alt={`${product.name} by ${product.brand.name}`}
@@ -33,7 +35,7 @@ export function ProductCard({ product, headingLevel = "h3" }: { product: Product
           </Link>
         </H>
         {product.material && <p className="text-sm text-ink-muted">{product.material}</p>}
-        {price && <p className="mt-1 text-[15px] text-ink">{price}</p>}
+        {price && <p className="mt-1.5 text-[17px] font-semibold leading-none tracking-tight text-ink">{price}</p>}
       </div>
     </article>
   );

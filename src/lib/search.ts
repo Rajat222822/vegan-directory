@@ -1,5 +1,6 @@
 import type { ProductView, VerificationLevel } from "./types";
 import { slugify } from "./filters";
+import { parseSortKey, sortProducts, type SortKey } from "./sort";
 
 /*
  * Site search and "browse all" listing: /search?q=...&level=...&min=...&max=...&material=...&brand=...&sort=new
@@ -12,7 +13,7 @@ export interface SearchParams {
   max?: number;
   material?: string;
   brand?: string;
-  sort?: "new";
+  sort?: SortKey;
 }
 
 const LEVELS = ["certified", "brand_declared"];
@@ -38,7 +39,8 @@ export function parseSearch(sp: Record<string, string | string[] | undefined>): 
   if (material && /^[a-z0-9-]+$/.test(material)) out.material = material;
   const brand = get("brand");
   if (brand && /^[a-z0-9-]+$/.test(brand)) out.brand = brand;
-  if (get("sort") === "new") out.sort = "new";
+  const sort = parseSortKey(get("sort"));
+  if (sort) out.sort = sort;
   return Object.fromEntries(Object.entries(out).filter(([, v]) => v !== undefined)) as SearchParams;
 }
 
@@ -62,7 +64,7 @@ export function runSearch(products: ProductView[], p: SearchParams): ProductView
       .filter((w) => w.length > 1 && !STOP.has(w))
       .map((w) => (w.length > 3 && w.endsWith("s") ? w.slice(0, -1) : w));
   }
-  let list = products.filter((x) => {
+  const list = products.filter((x) => {
     if (p.level && !x.verifications.some((v) => v.level === p.level)) return false;
     if (p.min !== undefined && !(x.price_inr !== null && x.price_inr >= p.min)) return false;
     if (max !== undefined && !(x.price_inr !== null && x.price_inr <= max)) return false;
@@ -77,8 +79,5 @@ export function runSearch(products: ProductView[], p: SearchParams): ProductView
     }
     return true;
   });
-  if (p.sort === "new") {
-    list = [...list].sort((a, b) => (b.verification.checked_at ?? "").localeCompare(a.verification.checked_at ?? ""));
-  }
-  return list;
+  return sortProducts(list, p.sort);
 }

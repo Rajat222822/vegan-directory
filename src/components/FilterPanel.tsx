@@ -1,12 +1,12 @@
 import Link from "next/link";
 import { filterHref, type ActiveFilters, type Facet } from "@/lib/filters";
 
-function FacetList({ facets, active, basePath }: { facets: Facet[]; active: ActiveFilters; basePath: string }) {
+function FacetList({ facets, active, basePath, sort }: { facets: Facet[]; active: ActiveFilters; basePath: string; sort?: string }) {
   const anyActive = Object.keys(active).length > 0;
   return (
     <div className="space-y-6">
       {anyActive && (
-        <Link href={basePath} className="text-sm font-medium text-brand-700 underline">
+        <Link href={sort ? `${basePath}?sort=${sort}` : basePath} className="text-sm font-medium text-brand-700 underline">
           Clear all filters
         </Link>
       )}
@@ -35,7 +35,7 @@ function FacetList({ facets, active, basePath }: { facets: Facet[]; active: Acti
                     </span>
                   ) : (
                     <Link
-                      href={filterHref(basePath, active, f.key, o.value)}
+                      href={filterHref(basePath, active, f.key, o.value, sort)}
                       rel="nofollow"
                       scroll={false}
                       aria-current={on ? "true" : undefined}
@@ -58,13 +58,19 @@ function FacetList({ facets, active, basePath }: { facets: Facet[]; active: Acti
  * Filters. On phones they sit in a collapsible panel above the grid;
  * on large screens they are a sidebar.
  */
-export function FilterPanel(props: { facets: Facet[]; active: ActiveFilters; basePath: string }) {
+export function FilterPanel(props: { facets: Facet[]; active: ActiveFilters; basePath: string; sort?: string }) {
   const activeCount = Object.keys(props.active).length;
   return (
     <>
-      <details className="rounded-card border border-line lg:hidden" open={activeCount > 0}>
-        <summary className="cursor-pointer list-none p-4 font-medium">
-          Filters{activeCount > 0 ? ` (${activeCount} active)` : ""}
+      <details className="group rounded-card border border-line lg:hidden" open={activeCount > 0}>
+        <summary className="flex cursor-pointer list-none items-center justify-between p-4 font-medium">
+          <span className="flex items-center gap-2">
+            <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" aria-hidden="true" fill="none">
+              <path d="M4 6h16M7 12h10M10 18h4" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+            </svg>
+            Filters{activeCount > 0 ? ` (${activeCount} active)` : ""}
+          </span>
+          <span aria-hidden="true" className="text-ink-subtle transition group-open:rotate-180">⌄</span>
         </summary>
         <div className="border-t border-line p-4">
           <FacetList {...props} />
