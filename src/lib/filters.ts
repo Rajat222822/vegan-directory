@@ -15,7 +15,7 @@ export const PRICE_BUCKETS = [
   { value: "over-5000", label: "Over ₹5,000", min: 5000.01, max: Infinity },
 ] as const;
 
-const LEVELS: VerificationLevel[] = ["certified", "brand_declared", "checked_by_us"];
+const LEVELS: VerificationLevel[] = ["certified", "brand_declared"];
 
 export type FilterKey = "brand" | "price" | "level" | "material";
 export type ActiveFilters = Partial<Record<FilterKey, string>>;
@@ -113,10 +113,11 @@ export function buildFacets(products: ProductView[], active: ActiveFilters): Fac
 }
 
 /** URL for toggling one filter on or off while keeping the others. */
-export function filterHref(basePath: string, active: ActiveFilters, key: FilterKey, value: string | null): string {
-  const next: ActiveFilters = { ...active };
+export function filterHref(basePath: string, active: ActiveFilters, key: FilterKey, value: string | null, sort?: string): string {
+  const next: Record<string, string> = { ...active };
   if (value === null || next[key] === value) delete next[key];
   else next[key] = value;
-  const qs = new URLSearchParams(next as Record<string, string>).toString();
+  if (sort) next.sort = sort;
+  const qs = new URLSearchParams(next).toString();
   return qs ? `${basePath}?${qs}` : basePath;
 }

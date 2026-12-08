@@ -8,12 +8,12 @@ import { organizationJsonLd, pageMeta, websiteJsonLd } from "@/lib/seo";
 import { site } from "@/lib/site";
 import type { ProductView, VerificationLevel } from "@/lib/types";
 import { Container, Section } from "@/components/Container";
-import { ExploreAll } from "@/components/ExploreAll";
 import { LeafMark } from "@/components/Header";
 import { JsonLd } from "@/components/JsonLd";
 import { ProductCard } from "@/components/ProductCard";
 import { ScrollSection } from "@/components/ScrollSection";
 import { SearchBox } from "@/components/SearchBox";
+import { WhyVeganHero } from "@/components/WhyVeganHero";
 
 export const revalidate = 3600; // seconds; keep in sync with REVALIDATE_SECONDS in src/lib/site.ts
 
@@ -28,8 +28,7 @@ export async function generateMetadata(): Promise<Metadata> {
   });
 }
 
-const LEVELS: VerificationLevel[] = ["certified", "brand_declared", "checked_by_us"];
-const POPULAR = ["Cork wallets", "Bags under 3000", "Certified sneakers", "Organic cotton", "Skincare"];
+const LEVELS: VerificationLevel[] = ["certified", "brand_declared"];
 
 const BUDGETS = [
   { label: "Under ₹500", href: searchHref({ max: 500 }), test: (n: number) => n <= 500 },
@@ -42,7 +41,7 @@ const BUDGETS = [
 const plural = (n: number) => `${n} ${n === 1 ? "product" : "products"}`;
 
 function Eyebrow({ children }: { children: React.ReactNode }) {
-  return <p className="mb-2 text-[11px] uppercase tracking-[0.18em] text-ink-subtle">{children}</p>;
+  return <p className="eyebrow mb-2">{children}</p>;
 }
 
 function Row({ id, title, eyebrow, href, items }: { id: string; title: string; eyebrow?: string; href: string; items: ProductView[] }) {
@@ -71,7 +70,6 @@ export default async function HomePage() {
 
   const materials = new Map<string, string>();
   for (const p of products) if (p.material) materials.set(slugify(p.material), p.material);
-  const brandsWithProducts = catalog.brands.filter((b) => products.some((p) => p.brand.id === b.id));
   const browseCategories = catalog.categories
     .filter((c) => c.parent_id)
     .concat(tops.filter((t) => childCategories(catalog, t).length === 0));
@@ -80,17 +78,19 @@ export default async function HomePage() {
     return parent ? `/c/${parent.slug}/${c.slug}` : `/c/${c.slug}`;
   };
 
-  const exploreRows = [
-    { label: "Category", links: catalog.categories.map((c) => ({ href: pathOf(c), label: c.name })) },
-    { label: "Verification", links: LEVELS.map((l) => ({ href: searchHref({ level: l }), label: LEVEL_LABEL[l] })) },
-    { label: "Budget", links: BUDGETS.map((b) => ({ href: b.href, label: b.label })) },
-    { label: "Material", links: [...materials].map(([slug, label]) => ({ href: searchHref({ material: slug }), label })) },
-    { label: "Brand", links: brandsWithProducts.map((b) => ({ href: `/brand/${b.slug}`, label: b.name })) },
-  ].filter((r) => r.links.length > 0);
+  // "Popular" shows only categories that really have products, busiest first.
+  const popular = browseCategories
+    .map((c) => ({ c, n: productsInCategory(catalog, c).length }))
+    .filter((x) => x.n > 0)
+    .sort((a, b) => b.n - a.n)
+    .slice(0, 6);
 
   const features = [
     { href: searchHref({ sort: "new" }), kicker: "Just in", title: "Newly verified", note: plural(products.length), tone: "from-surface-tint to-brand-100" },
-    { href: searchHref({ level: "certified" }), kicker: "Highest trust", title: "Certified vegan", note: plural(certified.length), tone: "from-brand-100 to-brand-200" },
+    // Shown only once at least one product is certified, so the card never promises what we do not have.
+    ...(certified.length > 0
+      ? [{ href: searchHref({ level: "certified" }), kicker: "Highest trust", title: "Certified vegan", note: plural(certified.length), tone: "from-brand-100 to-brand-200" }]
+      : []),
     {
       href: searchHref({ max: 1000 }),
       kicker: "Small budgets",
@@ -102,36 +102,40 @@ export default async function HomePage() {
 
   return (
     <>
-      {/* Hero */}
-      <section>
-        <Container className="flex flex-col items-center pb-16 pt-16 text-center sm:pb-24 sm:pt-28">
+      {/* Hero: the "Why vegan?" story teaser */}
+      <WhyVeganHero />
+
+      {/* Find a product */}
+      <section id="find" className="scroll-mt-20">
+        <Container className="flex flex-col items-center pb-12 pt-8 text-center sm:pb-16 sm:pt-12">
           <Eyebrow>Vegan directory · India</Eyebrow>
-          <h1 className="max-w-4xl text-[2.6rem] leading-[1.05] sm:text-7xl">
-            Vegan, <em className="text-brand-700">verified</em>,
-            <br className="hidden sm:block" /> one product at a time.
-          </h1>
-          <p className="mt-6 max-w-lg text-base leading-relaxed text-ink-muted sm:text-lg">
-            Fashion, accessories and beauty from Indian brands. Every listing shows how we know it is vegan, and when we last checked.
+          <h2 className="max-w-3xl text-[1.75rem] leading-[1.1] sm:text-4xl">
+            Find <em className="text-brand-700">vegan</em> products from Indian brands
+          </h2>
+          <p className="mt-3 max-w-lg text-sm leading-relaxed text-ink-muted sm:text-base">
+            Bags, shoes, wallets, clothes and beauty made without animals, all in one place. Search, compare and buy straight from the brand.
           </p>
-          <div className="mt-10 w-full max-w-xl">
+          <div className="mt-6 w-full max-w-xl">
             <SearchBox large />
           </div>
-          <ul className="mt-6 flex flex-wrap justify-center gap-x-5 gap-y-2 text-sm text-ink-muted">
-            <li className="text-ink-subtle">Popular:</li>
-            {POPULAR.map((q) => (
-              <li key={q}>
-                <Link href={searchHref({ q: q.toLowerCase() })} className="underline-offset-4 transition hover:text-ink hover:underline">
-                  {q}
-                </Link>
-              </li>
-            ))}
-          </ul>
+          {popular.length > 0 && (
+            <ul className="mt-6 flex flex-wrap justify-center gap-x-5 gap-y-2 text-sm text-ink-muted">
+              <li className="text-ink-subtle">Popular:</li>
+              {popular.map(({ c }) => (
+                <li key={c.id}>
+                  <Link href={pathOf(c)} className="underline-offset-4 transition hover:text-ink hover:underline">
+                    {c.name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
         </Container>
       </section>
 
       {/* Featured collections */}
       <Container>
-        <ul className="grid gap-4 md:grid-cols-3 md:gap-6">
+        <ul className={`reveal grid gap-4 md:gap-6 ${features.length === 3 ? "md:grid-cols-3" : "md:grid-cols-2"}`}>
           {features.map((f) => (
             <li key={f.title}>
               <Link
@@ -191,7 +195,7 @@ export default async function HomePage() {
         <h2 id="budget-heading" className="text-3xl sm:text-4xl">
           Find your budget
         </h2>
-        <ul className="mt-8 grid grid-cols-2 gap-px overflow-hidden rounded-card border border-line bg-line md:grid-cols-5">
+        <ul className="reveal mt-8 grid grid-cols-2 gap-px overflow-hidden rounded-card border border-line bg-line md:grid-cols-5">
           {BUDGETS.map((b) => {
             const n = products.filter((p) => p.price_inr !== null && b.test(p.price_inr)).length;
             return (
@@ -217,14 +221,14 @@ export default async function HomePage() {
             <div>
               <Eyebrow>Our standard</Eyebrow>
               <h2 id="level-heading" className="max-w-xl text-3xl sm:text-4xl">
-                Three ways a product earns its badge
+                Two ways a product earns its badge
               </h2>
             </div>
             <Link href="/how-we-verify" className="text-sm text-ink-muted underline-offset-4 hover:text-ink hover:underline">
               How we verify →
             </Link>
           </div>
-          <ol className="mt-10 grid gap-10 md:grid-cols-3 md:gap-8">
+          <ol className="reveal mt-10 grid gap-10 md:grid-cols-2 md:gap-8">
             {LEVELS.map((l, i) => {
               const n = products.filter((p) => p.verifications.some((v) => v.level === l)).length;
               return (
@@ -249,50 +253,6 @@ export default async function HomePage() {
         {tops.map((c) => (
           <Row key={c.id} id={`row-${c.slug}`} eyebrow="Category" title={c.name} href={`/c/${c.slug}`} items={productsInCategory(catalog, c)} />
         ))}
-      </Container>
-
-      {/* Principles */}
-      <Section aria-labelledby="pick-heading">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <Eyebrow>Trust, not guesswork</Eyebrow>
-            <h2 id="pick-heading" className="text-3xl sm:text-4xl">
-              How we pick products
-            </h2>
-          </div>
-          <Link href="/list-your-brand" className="text-sm text-ink-muted underline-offset-4 hover:text-ink hover:underline">
-            For brands: get listed →
-          </Link>
-        </div>
-        <ul className="mt-10 grid gap-10 sm:grid-cols-2 lg:grid-cols-4 lg:gap-8">
-          {[
-            ["Checked one by one", "Every product has its own vegan verification, not a blanket claim for a whole brand."],
-            ["Evidence saved", "Each badge points to a certificate, a brand statement or our review notes, with the date."],
-            ["Buy from the brand", "Buy buttons go to the brand's own shop. We never sell, take orders or hold stock."],
-            ["Re-checked yearly", "Verifications expire after a year and are hidden until we check them again."],
-          ].map(([t, d]) => (
-            <li key={t} className="border-t border-line pt-6">
-              <h3 className="text-xl">{t}</h3>
-              <p className="mt-3 text-[15px] leading-relaxed text-ink-muted">{d}</p>
-            </li>
-          ))}
-        </ul>
-      </Section>
-
-      <ExploreAll rows={exploreRows} />
-
-      {/* Newsletter */}
-      <Container>
-        <div className="relative overflow-hidden rounded-card bg-ink-dark px-7 py-12 text-center sm:px-12 sm:py-16">
-          <LeafMark className="absolute -left-8 -top-8 h-48 w-48 !text-white opacity-[0.05]" />
-          <p className="text-[11px] uppercase tracking-[0.18em] text-white/50">The weekly letter</p>
-          <h2 className="mx-auto mt-3 max-w-xl text-3xl text-white sm:text-4xl">Never miss a new verification.</h2>
-          <p className="mx-auto mt-4 max-w-md text-[15px] text-white/70">One quiet email a week with newly verified products. Sign-up opens soon.</p>
-          {/* TODO: connect a newsletter provider, then turn this into a real form. */}
-          <span aria-disabled="true" className="mt-8 inline-block rounded-pill border border-white/20 px-6 py-3 text-sm text-white/60">
-            Coming soon
-          </span>
-        </div>
       </Container>
 
       <JsonLd data={[organizationJsonLd(), websiteJsonLd()]} />

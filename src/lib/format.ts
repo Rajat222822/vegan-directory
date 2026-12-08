@@ -16,19 +16,16 @@ export function formatDate(value: string | null): string | null {
 export const LEVEL_LABEL: Record<VerificationLevel, string> = {
   certified: "Certified vegan",
   brand_declared: "Brand-declared vegan",
-  checked_by_us: "Checked by us",
 };
 
 export const LEVEL_SHORT: Record<VerificationLevel, string> = {
   certified: "Certified",
   brand_declared: "Brand-declared",
-  checked_by_us: "Checked by us",
 };
 
 export const LEVEL_EXPLAINER: Record<VerificationLevel, string> = {
   certified: "Third-party vegan certification, with a link to the certificate or certifier listing.",
   brand_declared: "The brand states this product is vegan. We saved a link to that statement and the date.",
-  checked_by_us: "We reviewed the materials or ingredients ourselves and noted the source.",
 };
 
 export function availabilityLabel(a: string | null): string {

@@ -24,10 +24,10 @@ export function ScrollSection({
   const arrow =
     "hidden h-9 w-9 items-center justify-center rounded-full border border-line text-sm text-ink-muted transition hover:border-ink hover:text-ink sm:flex";
   return (
-    <section aria-labelledby={id} className="py-10 sm:py-12">
+    <section aria-labelledby={id} className="reveal py-10 sm:py-12">
       <div className="mb-7 flex items-end justify-between gap-4">
         <div>
-          {eyebrow && <p className="mb-2 text-[11px] uppercase tracking-[0.18em] text-ink-subtle">{eyebrow}</p>}
+          {eyebrow && <p className="eyebrow mb-2">{eyebrow}</p>}
           <h2 id={id} className="text-3xl sm:text-4xl">
             {title}
           </h2>

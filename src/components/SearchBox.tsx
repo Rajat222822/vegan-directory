@@ -1,30 +1,36 @@
-/** Plain GET form to /search, so it works without JavaScript. */
-export function SearchBox({ defaultValue = "", large = false }: { defaultValue?: string; large?: boolean }) {
-  const id = large ? "hero-search" : "page-search";
-  return (
-    <form action="/search" method="get" role="search" className="w-full">
-      <div className={`flex items-center gap-3 rounded-pill border border-line bg-surface transition focus-within:border-brand-500 ${large ? "p-1.5 pl-6" : "p-1 pl-5"}`}>
-        <label htmlFor={id} className="sr-only">
-          Search vegan products
-        </label>
-        <input
-          id={id}
-          name="q"
-          type="search"
-          defaultValue={defaultValue}
-          placeholder="Search wallets, bags, skincare…"
-          className={`min-w-0 flex-1 bg-transparent outline-none placeholder:text-ink-subtle ${large ? "py-3 text-base sm:text-lg" : "py-2 text-sm"}`}
-        />
-        <button
-          type="submit"
-          className={`flex shrink-0 items-center gap-2 rounded-pill bg-ink-dark font-medium text-surface transition hover:bg-brand-800 ${large ? "px-5 py-3 text-sm sm:px-7" : "px-4 py-2 text-sm"}`}
-        >
-          <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden="true" fill="none">
-            <path d="m21 21-4.3-4.3M10.5 18a7.5 7.5 0 1 1 0-15 7.5 7.5 0 0 1 0 15Z" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-          </svg>
-          Search
-        </button>
-      </div>
-    </form>
-  );
+import { getCatalog } from "@/lib/data";
+import { formatPrice } from "@/lib/format";
+import { slugify } from "@/lib/filters";
+import { searchHref } from "@/lib/search";
+import { SearchBoxClient, type SearchIndex } from "./SearchBoxClient";
+
+/** Search form with live suggestions. Still a plain GET form to /search, so it works without JavaScript. */
+export async function SearchBox({ defaultValue = "", large = false }: { defaultValue?: string; large?: boolean }) {
+  const catalog = await getCatalog();
+  const materials = new Map<string, string>();
+  for (const p of catalog.products) if (p.material) materials.set(slugify(p.material), p.material);
+  const used = new Set(catalog.products.map((p) => p.brand.id));
+
+  const index: SearchIndex = {
+    terms: [
+      ...catalog.categories
+        .filter((c) => catalog.products.some((p) => p.category.id === c.id || p.parentCategory?.id === c.id))
+        .map((c) => {
+          const parent = c.parent_id ? catalog.categories.find((x) => x.id === c.parent_id) : null;
+          return { label: c.name, kind: "Category", href: parent ? `/c/${parent.slug}/${c.slug}` : `/c/${c.slug}` };
+        }),
+      ...catalog.brands.filter((b) => used.has(b.id)).map((b) => ({ label: b.name, kind: "Brand", href: `/brand/${b.slug}` })),
+      ...[...materials].map(([slug, label]) => ({ label, kind: "Material", href: searchHref({ material: slug }) })),
+    ],
+    products: catalog.products.map((p) => ({
+      name: p.name,
+      brand: p.brand.name,
+      category: p.category.name,
+      slug: p.slug,
+      price: formatPrice(p.price_inr),
+      image: p.image_url,
+      text: [p.name, p.brand.name, p.category.name, p.material].filter(Boolean).join(" ").toLowerCase(),
+    })),
+  };
+  return <SearchBoxClient index={index} defaultValue={defaultValue} large={large} />;
 }

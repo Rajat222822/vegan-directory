@@ -1,6 +1,6 @@
 // Types that mirror the public columns of schema.sql.
 
-export type VerificationLevel = "certified" | "brand_declared" | "checked_by_us";
+export type VerificationLevel = "certified" | "brand_declared";
 
 export interface FaqItem {
   q: string;
@@ -52,18 +52,7 @@ export interface Product {
   price_checked_at: string | null;
   image_url: string | null;
   outbound_url: string;
-  affiliate_url: string | null;
   availability: string | null;
-  created_at: string | null;
-  updated_at: string | null;
-}
-
-export interface Guide {
-  id: string;
-  slug: string;
-  title: string;
-  body_md: string | null;
-  product_ids: string[] | null;
   created_at: string | null;
   updated_at: string | null;
 }
@@ -83,7 +72,6 @@ export interface Catalog {
   categories: Category[];
   brands: Brand[];
   products: ProductView[];
-  guides: Guide[];
   /** True when Supabase is not configured and built-in sample data is shown. */
   sampleMode: boolean;
 }

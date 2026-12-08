@@ -19,7 +19,7 @@ export default function AboutPage() {
       <h2>What makes us different</h2>
       <ul>
         <li>
-          <strong>Every product is checked on its own.</strong> Many sites label a whole brand as vegan. We show the
+          <strong>Every product has its own badge.</strong> Many sites label a whole brand as vegan. We show the
           evidence for each product. <Link href="/how-we-verify">See how we verify</Link>.
         </li>
         <li>
@@ -29,12 +29,6 @@ export default function AboutPage() {
           <strong>Our own words.</strong> We write our own short descriptions and never copy brand marketing.
         </li>
       </ul>
-      <h2>How we make money</h2>
-      <p>
-        We do not sell products. When you click &ldquo;Buy&rdquo;, you go to the brand&rsquo;s own website. Some of these
-        links are affiliate links, and brands may pay to be featured. Paid placements are always labelled, and money never
-        changes a vegan verification. <Link href="/affiliate-disclosure">Read our affiliate disclosure</Link>.
-      </p>
     </StaticPage>
   );
 }

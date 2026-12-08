@@ -3,7 +3,7 @@ import { unstable_cache } from "next/cache";
 import { getSupabase, isSupabaseConfigured } from "./supabase";
 import { getSampleRows } from "./sample-fallback";
 import { REVALIDATE_SECONDS } from "./site";
-import type { Brand, Catalog, Category, Guide, Product, ProductView, Verification, VerificationLevel } from "./types";
+import type { Brand, Catalog, Category, Product, ProductView, Verification, VerificationLevel } from "./types";
 
 /*
  * All public data is loaded in one go and joined in memory. With 40-60 products
@@ -16,34 +16,31 @@ import type { Brand, Catalog, Category, Guide, Product, ProductView, Verificatio
  *  - a product without such a verification, or whose brand is not published, is hidden
  */
 
-const LEVEL_RANK: Record<VerificationLevel, number> = { certified: 3, brand_declared: 2, checked_by_us: 1 };
+const LEVEL_RANK: Record<VerificationLevel, number> = { certified: 2, brand_declared: 1 };
 
-// Only the columns the site shows. Internal columns (contact email, affiliate terms, notes) are never requested.
+// Only the columns the site shows. Internal columns (contact email, notes) are never requested.
 const CATEGORY_COLS = "id, parent_id, slug, name, intro_copy, faq, sort_order";
 const BRAND_COLS = "id, slug, name, website_url, about, country, certifications, updated_at";
 const PRODUCT_COLS =
-  "id, slug, name, brand_id, category_id, description, material, price_inr, price_checked_at, image_url, outbound_url, affiliate_url, availability, created_at, updated_at";
+  "id, slug, name, brand_id, category_id, description, material, price_inr, price_checked_at, image_url, outbound_url, availability, created_at, updated_at";
 const VERIFICATION_COLS = "id, product_id, level, standard, evidence_url, evidence_note, checked_by, checked_at, expires_at";
-const GUIDE_COLS = "id, slug, title, body_md, product_ids, created_at, updated_at";
 
 interface RawRows {
   categories: Category[];
   brands: Brand[];
   products: Product[];
   verifications: Verification[];
-  guides: Guide[];
 }
 
 async function fetchFromSupabase(): Promise<RawRows> {
   const sb = getSupabase();
-  const [categories, brands, products, verifications, guides] = await Promise.all([
+  const [categories, brands, products, verifications] = await Promise.all([
     sb.from("categories").select(CATEGORY_COLS).order("sort_order"),
     sb.from("brands").select(BRAND_COLS).eq("status", "published"),
     sb.from("products").select(PRODUCT_COLS).eq("status", "published"),
     sb.from("verifications").select(VERIFICATION_COLS).eq("status", "approved"),
-    sb.from("guides").select(GUIDE_COLS).eq("status", "published"),
   ]);
-  for (const r of [categories, brands, products, verifications, guides]) {
+  for (const r of [categories, brands, products, verifications]) {
     if (r.error) throw new Error(`Supabase error: ${r.error.message}`);
   }
   return {
@@ -51,7 +48,6 @@ async function fetchFromSupabase(): Promise<RawRows> {
     brands: (brands.data ?? []) as Brand[],
     products: (products.data ?? []) as Product[],
     verifications: (verifications.data ?? []) as Verification[],
-    guides: (guides.data ?? []) as Guide[],
   };
 }
 
@@ -63,6 +59,7 @@ function buildCatalog(raw: RawRows, sampleMode: boolean): Catalog {
   const versByProduct = new Map<string, Verification[]>();
   for (const v of raw.verifications) {
     if (v.expires_at && v.expires_at < today) continue; // expired
+    if (!(v.level in LEVEL_RANK)) continue; // only "certified" and "brand_declared" count (older levels are ignored)
     const list = versByProduct.get(v.product_id) ?? [];
     list.push(v);
     versByProduct.set(v.product_id, list);
@@ -95,12 +92,11 @@ function buildCatalog(raw: RawRows, sampleMode: boolean): Catalog {
     categories: [...raw.categories].sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0)),
     brands: raw.brands,
     products,
-    guides: raw.guides,
     sampleMode,
   };
 }
 
-const getCachedRows = unstable_cache(fetchFromSupabase, ["catalog-v1"], {
+const getCachedRows = unstable_cache(fetchFromSupabase, ["catalog-v3"], {
   revalidate: REVALIDATE_SECONDS,
   tags: ["catalog"],
 });

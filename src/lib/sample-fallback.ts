@@ -8,7 +8,7 @@
  * this file, supabase/sample/ and the import in src/lib/data.ts.
  */
 import sampleData from "../../supabase/sample/sample-data.json";
-import type { Brand, Category, Guide, Product, Verification, VerificationLevel } from "./types";
+import type { Brand, Category, Product, Verification, VerificationLevel } from "./types";
 
 // Mirrors the category seed at the bottom of schema.sql.
 const CATEGORY_TREE: { slug: string; name: string; children: [string, string][] }[] = [
@@ -64,7 +64,6 @@ export function getSampleRows() {
     price_checked_at: `${p.checked_at}T00:00:00Z`,
     image_url: null,
     outbound_url: `https://example.com/${p.slug}`,
-    affiliate_url: null,
     availability: "in_stock",
     created_at: `${p.checked_at}T00:00:00Z`,
     updated_at: `${p.checked_at}T00:00:00Z`,
@@ -82,15 +81,5 @@ export function getSampleRows() {
     expires_at: plusYear(p.checked_at),
   }));
 
-  const guides: Guide[] = sampleData.guides.map((g) => ({
-    id: `guide-${g.slug}`,
-    slug: g.slug,
-    title: g.title,
-    body_md: g.body_md,
-    product_ids: g.products.map((s) => `prod-${s}`),
-    created_at: "2026-11-20T00:00:00Z",
-    updated_at: "2026-11-20T00:00:00Z",
-  }));
-
-  return { categories, brands, products, verifications, guides };
+  return { categories, brands, products, verifications };
 }

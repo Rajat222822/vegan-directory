@@ -10,7 +10,7 @@ export const metadata = pageMeta({
 
 export default function PrivacyPage() {
   return (
-    <StaticPage title="Privacy policy" path="/privacy" draftNotice>
+    <StaticPage title="Privacy policy" path="/privacy">
       <p>
         This page explains what information {site.name} collects and how it is used. We aim to collect as little as
         possible.
@@ -26,13 +26,16 @@ export default function PrivacyPage() {
       </ul>
       <h2>Links to brand websites</h2>
       <p>
-        When you click a buy link, you leave our site. The brand&rsquo;s website, and any affiliate network in between,
-        have their own privacy policies and may use cookies to track the referral.
+        When you click a buy link, you leave our site. The brand&rsquo;s website has its own privacy policy
+        and may use cookies.
       </p>
       <h2>Your choices</h2>
-      <p>You can ask us to delete your email address at any time. [Add contact details.]</p>
+      <p>
+        You can ask us to delete your email address at any time. Write to us at{" "}
+        {site.contactEmail ? <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a> : "our contact email"}.
+      </p>
       <h2>Changes</h2>
-      <p>We will update this page if our practices change. [Add last updated date.]</p>
+      <p>We will update this page if our practices change. Last updated: 8 December 2026.</p>
     </StaticPage>
   );
 }

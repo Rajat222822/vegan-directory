@@ -1,4 +1,4 @@
-# Vegan India Directory (first draft)
+# Vegan Duniya (first draft)
 
 Next.js (App Router, TypeScript) + Tailwind CSS + Supabase. Deploy target: Vercel.
 See `site-blueprint.md` for the plan and `schema.sql` for the database.

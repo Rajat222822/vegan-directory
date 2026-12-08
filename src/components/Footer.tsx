@@ -1,19 +1,25 @@
+import Image from "next/image";
 import Link from "next/link";
 import { footerLinks, site } from "@/lib/site";
 import { Container } from "./Container";
-import { LeafMark } from "./Header";
+import { getCatalog } from "@/lib/data";
+import { BrandsDrawer } from "./BrandsDrawer";
 
-export function Footer() {
+export async function Footer() {
+  const catalog = await getCatalog();
+  const brands = catalog.brands
+    .filter((b) => catalog.products.some((p) => p.brand.id === b.id))
+    .map((b) => ({ slug: b.slug, name: b.name }))
+    .sort((a, b) => a.name.localeCompare(b.name));
   return (
     <footer className="mt-section border-t border-line">
       <Container className="py-14 text-sm text-ink-muted">
         <div className="flex flex-col gap-10 md:flex-row md:justify-between">
           <div className="max-w-sm">
-            <p className="flex items-center gap-2 font-display text-2xl text-ink">
-              <LeafMark className="h-5 w-5" />
-              {site.name}
-            </p>
-            <p className="mt-3 font-display text-lg italic text-ink-muted">Checked one by one.</p>
+            <Link href="/" aria-label={`${site.name} home`} className="inline-block">
+              <Image src="/logo.png" alt={site.name} width={720} height={292} className="h-12 w-auto" />
+            </Link>
+            <p className="mt-3 font-display text-lg italic text-ink-muted">Vegan, with the source shown.</p>
           </div>
           <nav aria-label="Footer">
             <ul className="grid grid-cols-2 gap-x-12 gap-y-3">
@@ -24,18 +30,12 @@ export function Footer() {
                   </Link>
                 </li>
               ))}
+              <li>
+                <BrandsDrawer brands={brands} />
+              </li>
             </ul>
           </nav>
         </div>
-        <p className="mt-12 border-t border-line pt-6 text-xs leading-relaxed text-ink-subtle">
-          Every product is sold by its brand on the brand&rsquo;s own site. Prices are shown as of the date we last checked
-          and may have changed. Some links are affiliate links; we may earn a commission at no extra cost to you. This never
-          changes how we verify products.{" "}
-          <Link href="/affiliate-disclosure" className="underline underline-offset-2">
-            Affiliate disclosure
-          </Link>
-          .
-        </p>
       </Container>
     </footer>
   );
