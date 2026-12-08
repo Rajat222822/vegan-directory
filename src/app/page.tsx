@@ -255,20 +255,6 @@ export default async function HomePage() {
         ))}
       </Container>
 
-      {/* Newsletter */}
-      <Container>
-        <div className="relative overflow-hidden rounded-card bg-ink-dark px-7 py-12 text-center sm:px-12 sm:py-16">
-          <LeafMark className="absolute -left-8 -top-8 h-48 w-48 !text-white opacity-[0.05]" />
-          <p className="text-[11px] uppercase tracking-[0.18em] text-white/50">The weekly letter</p>
-          <h2 className="mx-auto mt-3 max-w-xl text-3xl text-white sm:text-4xl">Never miss a new verification.</h2>
-          <p className="mx-auto mt-4 max-w-md text-[15px] text-white/70">One quiet email a week with newly verified products. Sign-up opens soon.</p>
-          {/* TODO: connect a newsletter provider, then turn this into a real form. */}
-          <span aria-disabled="true" className="mt-8 inline-block rounded-pill border border-white/20 px-6 py-3 text-sm text-white/60">
-            Coming soon
-          </span>
-        </div>
-      </Container>
-
       <JsonLd data={[organizationJsonLd(), websiteJsonLd()]} />
     </>
   );
