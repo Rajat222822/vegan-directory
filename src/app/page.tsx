@@ -87,7 +87,10 @@ export default async function HomePage() {
 
   const features = [
     { href: searchHref({ sort: "new" }), kicker: "Just in", title: "Newly verified", note: plural(products.length), tone: "from-surface-tint to-brand-100" },
-    { href: searchHref({ level: "certified" }), kicker: "Highest trust", title: "Certified vegan", note: plural(certified.length), tone: "from-brand-100 to-brand-200" },
+    // Shown only once at least one product is certified, so the card never promises what we do not have.
+    ...(certified.length > 0
+      ? [{ href: searchHref({ level: "certified" }), kicker: "Highest trust", title: "Certified vegan", note: plural(certified.length), tone: "from-brand-100 to-brand-200" }]
+      : []),
     {
       href: searchHref({ max: 1000 }),
       kicker: "Small budgets",
@@ -132,7 +135,7 @@ export default async function HomePage() {
 
       {/* Featured collections */}
       <Container>
-        <ul className="grid gap-4 md:grid-cols-3 md:gap-6">
+        <ul className={`grid gap-4 md:gap-6 ${features.length === 3 ? "md:grid-cols-3" : "md:grid-cols-2"}`}>
           {features.map((f) => (
             <li key={f.title}>
               <Link
@@ -250,20 +253,6 @@ export default async function HomePage() {
         {tops.map((c) => (
           <Row key={c.id} id={`row-${c.slug}`} eyebrow="Category" title={c.name} href={`/c/${c.slug}`} items={productsInCategory(catalog, c)} />
         ))}
-      </Container>
-
-      {/* Newsletter */}
-      <Container>
-        <div className="relative overflow-hidden rounded-card bg-ink-dark px-7 py-12 text-center sm:px-12 sm:py-16">
-          <LeafMark className="absolute -left-8 -top-8 h-48 w-48 !text-white opacity-[0.05]" />
-          <p className="text-[11px] uppercase tracking-[0.18em] text-white/50">The weekly letter</p>
-          <h2 className="mx-auto mt-3 max-w-xl text-3xl text-white sm:text-4xl">Never miss a new verification.</h2>
-          <p className="mx-auto mt-4 max-w-md text-[15px] text-white/70">One quiet email a week with newly verified products. Sign-up opens soon.</p>
-          {/* TODO: connect a newsletter provider, then turn this into a real form. */}
-          <span aria-disabled="true" className="mt-8 inline-block rounded-pill border border-white/20 px-6 py-3 text-sm text-white/60">
-            Coming soon
-          </span>
-        </div>
       </Container>
 
       <JsonLd data={[organizationJsonLd(), websiteJsonLd()]} />

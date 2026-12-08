@@ -57,16 +57,6 @@ export interface Product {
   updated_at: string | null;
 }
 
-export interface Guide {
-  id: string;
-  slug: string;
-  title: string;
-  body_md: string | null;
-  product_ids: string[] | null;
-  created_at: string | null;
-  updated_at: string | null;
-}
-
 /** A published product joined with everything a page needs. */
 export interface ProductView extends Product {
   brand: Brand;
@@ -82,7 +72,6 @@ export interface Catalog {
   categories: Category[];
   brands: Brand[];
   products: ProductView[];
-  guides: Guide[];
   /** True when Supabase is not configured and built-in sample data is shown. */
   sampleMode: boolean;
 }

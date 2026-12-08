@@ -25,7 +25,7 @@ export default function TermsPage() {
       </p>
       <h2>Content</h2>
       <p>
-        Our descriptions and guides are our own work. Product images belong to their brands.
+        Our descriptions are our own work. Product images belong to their brands.
       </p>
       <h2>Contact</h2>
       <p>[Add contact details and governing law.]</p>

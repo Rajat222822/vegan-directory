@@ -9,7 +9,7 @@ export const site = {
   description:
     "A curated directory of vegan fashion, accessories, beauty and home products in India. Every product shows how its vegan status was verified.",
   url: (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/+$/, ""),
-  contactEmail: process.env.NEXT_PUBLIC_CONTACT_EMAIL || "",
+  contactEmail: process.env.NEXT_PUBLIC_CONTACT_EMAIL || "rjrajat2209@gmail.com",
   /** Set NEXT_PUBLIC_NOINDEX=true to hide the whole site from search engines (use until launch). */
   noindex: process.env.NEXT_PUBLIC_NOINDEX === "true",
   locale: "en_IN",
@@ -23,10 +23,8 @@ export function absoluteUrl(path = "/"): string {
 
 export const footerLinks = [
   { href: "/how-we-verify", label: "How we verify" },
-  { href: "/guides", label: "Guides" },
   { href: "/about", label: "About" },
   { href: "/list-your-brand", label: "List your brand" },
-  { href: "/privacy", label: "Privacy" },
   { href: "/terms", label: "Terms" },
 ];
 
