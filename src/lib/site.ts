@@ -26,6 +26,7 @@ export const footerLinks = [
   { href: "/blog", label: "Blogs" },
   { href: "/about", label: "About" },
   { href: "/list-your-brand", label: "List your brand" },
+  { href: "/privacy", label: "Privacy" },
   { href: "/terms", label: "Terms" },
 ];
 
