@@ -35,7 +35,7 @@ export default function PrivacyPage() {
         {site.contactEmail ? <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a> : "our contact email"}.
       </p>
       <h2>Changes</h2>
-      <p>We will update this page if our practices change. [Add last updated date.]</p>
+      <p>We will update this page if our practices change. Last updated: 8 December 2026.</p>
     </StaticPage>
   );
 }
