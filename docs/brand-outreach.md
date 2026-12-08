@@ -43,9 +43,8 @@ To show your products properly, we are currently displaying the product photos f
 We want every detail to be correct. Could you reply with any of the following?
 1. Corrections to price, material, sizes or anything else on the listing.
 2. Vegan certification, if you have any (for example PETA-Approved Vegan or The Vegan Society), with a link to your listing on the certifier's website. Certified products get a stronger badge.
-3. Glue, thread, lining and dyes: are these animal-free too? This helps us move products to "Checked by us".
-4. Other vegan products you would like us to add.
-5. A short line about your brand (founder story, where you make your products) for your brand page.
+3. Other vegan products you would like us to add.
+4. A short line about your brand (founder story, where you make your products) for your brand page.
 
 **Don't want to be listed?**
 No problem at all. Just reply with "remove" and we will take down your brand and all its products within 48 hours, no questions asked.
