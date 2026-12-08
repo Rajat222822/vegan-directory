@@ -10,7 +10,7 @@ export const metadata = pageMeta({
 
 export default function TermsPage() {
   return (
-    <StaticPage title="Terms of use" path="/terms" draftNotice>
+    <StaticPage title="Terms of use" path="/terms">
       <p>By using {site.name} you agree to these terms.</p>
       <h2>We are a directory</h2>
       <p>
@@ -28,7 +28,10 @@ export default function TermsPage() {
         Our descriptions are our own work. Product images belong to their brands.
       </p>
       <h2>Contact</h2>
-      <p>[Add contact details and governing law.]</p>
+      <p>
+        Questions about these terms? Write to us at{" "}
+        {site.contactEmail ? <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a> : "our contact email"}.
+      </p>
     </StaticPage>
   );
 }
