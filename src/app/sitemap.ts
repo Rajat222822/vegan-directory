@@ -1,10 +1,11 @@
 import type { MetadataRoute } from "next";
 import { categoryPath, getCatalog } from "@/lib/data";
+import { blogPosts } from "@/content/blogs";
 import { absoluteUrl } from "@/lib/site";
 
 export const revalidate = 3600;
 
-const STATIC_PATHS = ["/how-we-verify", "/about", "/privacy", "/terms", "/list-your-brand"];
+const STATIC_PATHS = ["/how-we-verify", "/blog", "/about", "/privacy", "/terms", "/list-your-brand"];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const catalog = await getCatalog();
@@ -28,6 +29,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...catalog.brands
       .filter((b) => brandIdsWithProducts.has(b.id))
       .map((b) => ({ url: absoluteUrl(`/brand/${b.slug}`), lastModified: lastMod(b.updated_at), priority: 0.5 })),
+    ...blogPosts.map((b) => ({ url: absoluteUrl(`/blog/${b.slug}`), lastModified: new Date(b.date), priority: 0.5 })),
     ...STATIC_PATHS.map((p) => ({ url: absoluteUrl(p), priority: 0.3 })),
   ];
 }

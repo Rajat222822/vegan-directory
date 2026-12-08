@@ -23,6 +23,7 @@ export function absoluteUrl(path = "/"): string {
 
 export const footerLinks = [
   { href: "/how-we-verify", label: "How we verify" },
+  { href: "/blog", label: "Blogs" },
   { href: "/about", label: "About" },
   { href: "/list-your-brand", label: "List your brand" },
   { href: "/terms", label: "Terms" },
