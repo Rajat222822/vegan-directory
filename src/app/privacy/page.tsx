@@ -30,7 +30,10 @@ export default function PrivacyPage() {
         and may use cookies.
       </p>
       <h2>Your choices</h2>
-      <p>You can ask us to delete your email address at any time. [Add contact details.]</p>
+      <p>
+        You can ask us to delete your email address at any time. Write to us at{" "}
+        {site.contactEmail ? <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a> : "our contact email"}.
+      </p>
       <h2>Changes</h2>
       <p>We will update this page if our practices change. [Add last updated date.]</p>
     </StaticPage>
