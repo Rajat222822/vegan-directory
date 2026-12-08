@@ -41,7 +41,6 @@ Thank you for making vegan choices easier in India.
 Warm regards,
 Team Vegan Duniya
 https://veganduniya.com · hello.veganduniya@gmail.com
-Instagram: @vegan.duniya
 
 ## Extra paragraph: Hello Tempayy only (add before "About the photos")
 
