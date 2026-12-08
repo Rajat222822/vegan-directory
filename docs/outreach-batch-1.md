@@ -32,7 +32,6 @@ We want every detail to be correct. Could you reply with any of the following?
 2. Vegan certification, if you have any (for example PETA-Approved Vegan or The Vegan Society), with a link to the certifier's listing. Certified products get a stronger badge.
 3. Other vegan products you would like us to add.
 4. A short line about your brand (founder story, where you make your products) for your brand page.
-5. Whether you run an affiliate or partner programme.
 
 Don't want to be listed?
 No problem at all. Just reply with "remove" and we will take down your brand and all its products within 48 hours, no questions asked.
