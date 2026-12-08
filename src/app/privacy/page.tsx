@@ -10,7 +10,7 @@ export const metadata = pageMeta({
 
 export default function PrivacyPage() {
   return (
-    <StaticPage title="Privacy policy" path="/privacy" draftNotice>
+    <StaticPage title="Privacy policy" path="/privacy">
       <p>
         This page explains what information {site.name} collects and how it is used. We aim to collect as little as
         possible.
