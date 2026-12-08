@@ -18,7 +18,7 @@ export default function PrivacyPage() {
       <h2>What we collect</h2>
       <ul>
         <li>
-          <strong>Basic usage data</strong> such as pages visited, if analytics is enabled. [Add the analytics tool used.]
+          <strong>Basic usage data</strong> such as pages visited, the country you visit from and your device and browser type. We use Vercel Web Analytics for this. It does not use cookies and does not follow you across other websites.
         </li>
         <li>
           <strong>Your email address</strong>, only if you sign up for our newsletter or contact us.
