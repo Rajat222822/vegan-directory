@@ -1,0 +1,12 @@
+{
+  "slug": "intro",
+  "title": "Vegan Duniya intro",
+  "caption": "Looking for bags, shoes, wallets or beauty made without animals? Vegan Duniya brings vegan products from Indian brands into one place. Search, compare and buy straight from the brand. Link in bio.",
+  "hashtags": ["vegan", "veganindia", "crueltyfree", "veganfashion", "madeinindia"],
+  "scenes": [
+    { "type": "title", "kicker": "Vegan Duniya", "headline": "Vegan products from *Indian brands*", "sub": "All in one place." },
+    { "type": "list", "headline": "Find *vegan* bags, shoes, wallets and more", "items": ["Search by category", "Compare prices", "Buy straight from the brand"], "seconds": 4.2 },
+    { "type": "point", "headline": "Every product shows *how* we checked it", "sub": "Certified, or declared by the brand." },
+    { "type": "outro", "cta": "Find *vegan* products from Indian brands", "seconds": 3.6 }
+  ]
+}
