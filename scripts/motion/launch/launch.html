@@ -1,0 +1,424 @@
+<!doctype html>
+<!--
+  Vegan Duniya launch film. Premium SaaS-launch style (kinetic type, glass icon, zoom-through,
+  3D screen tunnel, counter, floating cards, morphing button, logo reveal).
+  Everything is a pure function of time: window.__seek(t) draws the frame for t seconds,
+  so render-launch.mjs can step it frame by frame. Size comes from ?w=1080&h=1920.
+  No brand photos, no brand or product names: the UI is drawn here from our own words.
+-->
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+:root{
+  --bg:#f6f7f2; --ink:#1b1d19; --mute:#6b6f66; --line:#e3e6dc;
+  --s300:#aebfa3; --s400:#8fae7f; --s500:#6b8a5e; --s600:#4f6e44; --s700:#3e5836; --s800:#2e4229;
+  --gold:#c49a3c;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:var(--W);height:var(--H);overflow:hidden;background:var(--bg);
+  font-family:"Inter Display","Inter",system-ui,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+#stage{position:absolute;inset:0;overflow:hidden;perspective:1800px}
+.glow{position:absolute;border-radius:50%;filter:blur(90px);opacity:.55;pointer-events:none}
+.abs{position:absolute;left:50%;top:50%;will-change:transform,opacity,filter}
+.word{white-space:nowrap;font-weight:500;letter-spacing:-.035em;line-height:1}
+.sage{background:linear-gradient(100deg,var(--s500),var(--s400) 60%,#a9c79a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ink{color:var(--ink)}
+/* glass leaf tile */
+.tile{width:var(--tile);height:var(--tile);border-radius:calc(var(--tile)*.24);
+  background:linear-gradient(150deg,#cfe0c4 0%,#8fae7f 45%,#4f6e44 100%);
+  box-shadow:0 40px 80px -20px rgba(46,66,41,.45), inset 0 2px 0 rgba(255,255,255,.7), inset 0 -10px 30px rgba(30,50,25,.25);
+  display:flex;align-items:center;justify-content:center;overflow:hidden}
+.tile:before{content:"";position:absolute;inset:0;border-radius:inherit;
+  background:linear-gradient(160deg,rgba(255,255,255,.65),rgba(255,255,255,0) 45%)}
+.tile svg{width:56%;height:56%;position:relative}
+/* browser window mockup */
+.win{width:var(--winW);border-radius:28px;background:#fff;overflow:hidden;
+  box-shadow:0 60px 120px -30px rgba(40,60,35,.35),0 0 0 1px rgba(40,60,35,.06)}
+.win .bar{height:58px;background:#f3f4ef;display:flex;align-items:center;gap:12px;padding:0 24px;border-bottom:1px solid var(--line)}
+.win .dot{width:15px;height:15px;border-radius:50%;background:#dcdfd5}
+.win .url{margin-left:18px;flex:1;height:34px;border-radius:17px;background:#fff;border:1px solid var(--line);
+  font-size:20px;color:var(--mute);display:flex;align-items:center;padding:0 18px;letter-spacing:0}
+.win .body{padding:40px 44px 50px;position:relative}
+.nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:46px}
+.nav img{height:54px}
+.nav .links{display:flex;gap:26px;font-size:21px;color:var(--mute)}
+.h1{font-size:62px;line-height:1.04;letter-spacing:-.04em;font-weight:600}
+.h1 em{font-style:italic;color:var(--s600)}
+.search{margin-top:34px;height:86px;border-radius:43px;border:2px solid var(--line);display:flex;align-items:center;
+  padding:0 30px;gap:18px;font-size:30px;color:#9a9e94;background:#fbfbf8}
+.search .q{color:var(--ink)}
+.search .caret{width:3px;height:36px;background:var(--s600)}
+.search .go{margin-left:auto;height:58px;padding:0 30px;border-radius:29px;background:var(--s700);color:#fff;font-size:24px;display:flex;align-items:center;font-weight:600}
+.chips{display:flex;gap:12px;margin-top:26px;flex-wrap:wrap}
+.chip{font-size:21px;padding:10px 20px;border-radius:999px;background:#eef1ea;color:var(--s700)}
+.results{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:34px}
+/* product card mockup (no photos, no names) */
+.card{background:#fff;border-radius:24px;overflow:hidden;border:1px solid var(--line);box-shadow:0 20px 50px -24px rgba(40,60,35,.35)}
+.card .ph{aspect-ratio:4/3.2;background:var(--ph,linear-gradient(140deg,#e6ebe1,#cfd9c7));display:flex;align-items:center;justify-content:center}
+.card .ph svg{width:30%;opacity:.55}
+.card .meta{padding:18px 20px 22px}
+.card .cat{font-size:22px;font-weight:600;letter-spacing:-.01em}
+.card .badge{display:inline-flex;align-items:center;gap:8px;margin-top:12px;font-size:17px;font-weight:600;color:var(--s800);background:#e6ebe1;padding:7px 14px;border-radius:999px}
+.card .badge i{width:9px;height:9px;border-radius:50%;background:var(--s600)}
+.card .lines{margin-top:12px;height:12px;width:62%;border-radius:6px;background:#eef0ea}
+/* tunnel */
+#tunnel{position:absolute;left:50%;top:50%;transform-style:preserve-3d}
+.panel{position:absolute;background:#fff;border-radius:40px;box-shadow:0 0 0 2px rgba(40,60,35,.06),0 40px 80px -30px rgba(40,60,35,.3);overflow:hidden;
+  padding:44px;display:grid;grid-template-columns:repeat(3,1fr);gap:26px;backface-visibility:hidden}
+.panel .card{border-radius:20px}
+.panel .card .meta{padding:14px 16px}
+.panel .card .cat{font-size:18px}
+/* cursor */
+#cursor{width:72px;height:72px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.25))}
+/* progress */
+.track{width:var(--barW);height:64px;border-radius:32px;background:rgba(79,110,68,.10);overflow:hidden}
+.fill{height:100%;border-radius:32px;background:linear-gradient(90deg,#c9dbbd,#8fae7f 45%,#4f6e44);box-shadow:0 20px 40px -10px rgba(79,110,68,.5)}
+.count{font-weight:500;letter-spacing:-.04em;line-height:1}
+.count b{font-weight:500;color:var(--s600)}
+.count span{color:var(--s300)}
+.check{width:var(--chk);height:var(--chk);border-radius:50%;border:4px solid var(--s400);
+  background:radial-gradient(circle at 35% 30%,#fff,#eef3ea);box-shadow:0 30px 60px -20px rgba(79,110,68,.5);display:flex;align-items:center;justify-content:center}
+.check svg{width:46%}
+.leafbit{position:absolute;left:0;top:0;width:26px;height:16px;border-radius:0 100% 0 100%}
+.btn{height:112px;padding:0 56px;border-radius:56px;font-size:40px;font-weight:600;display:flex;align-items:center;gap:18px;letter-spacing:-.02em;
+  background:#1b1d19;color:#fff;box-shadow:0 30px 60px -20px rgba(30,40,25,.5)}
+.btn.on{background:linear-gradient(100deg,#4f6e44,#8fae7f)}
+.pill{font-size:30px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--s700);background:#e6ebe1;padding:14px 30px;border-radius:999px}
+.url2{font-size:44px;font-weight:600;color:var(--s700);letter-spacing:-.01em}
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script>
+// ------------------------------------------------------------------ setup
+const Q = new URLSearchParams(location.search);
+const W = +Q.get("w") || 1080, H = +Q.get("h") || 1920;
+const PORTRAIT = H / W > 1.5;
+const root = document.documentElement.style;
+root.setProperty("--W", W + "px"); root.setProperty("--H", H + "px");
+root.setProperty("--tile", (PORTRAIT ? 230 : 200) + "px");
+root.setProperty("--winW", (PORTRAIT ? 900 : 880) + "px");
+root.setProperty("--barW", (PORTRAIT ? 760 : 760) + "px");
+root.setProperty("--chk", "260px");
+const stage = document.getElementById("stage");
+const FS = PORTRAIT ? 1 : 0.92; // font scale for the 4:5 post
+
+const LEAF = c => `<svg viewBox="0 0 24 24" fill="none"><path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14Zm0 0 7-7" stroke="${c}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const STAR = `<svg viewBox="0 0 100 100"><defs><linearGradient id="sg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#cfe0c4"/><stop offset=".5" stop-color="#8fae7f"/><stop offset="1" stop-color="#3e5836"/></linearGradient></defs><path d="M50 0C54 34 66 46 100 50C66 54 54 66 50 100C46 66 34 54 0 50C34 46 46 34 50 0Z" fill="url(#sg)"/></svg>`;
+const CURSOR = `<svg viewBox="0 0 24 24"><path d="M5 2.5l13.5 11.2-6.2.6 3.7 7.2-2.6 1.3-3.7-7.2L5 20.2z" fill="#111" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></svg>`;
+
+function el(html, parent = stage) {
+  const t = document.createElement("template"); t.innerHTML = html.trim();
+  const n = t.content.firstChild; parent.appendChild(n); return n;
+}
+
+// ------------------------------------------------------------------ tiny deterministic animation engine
+const E = {
+  linear: p => p,
+  out: p => 1 - Math.pow(1 - p, 3),
+  out5: p => 1 - Math.pow(1 - p, 5),
+  in: p => p * p * p,
+  inout: p => (p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2),
+  back: p => { const c = 1.9; return 1 + (c + 1) * Math.pow(p - 1, 3) + c * Math.pow(p - 1, 2); },
+};
+const items = [];
+// item: element + base props + tracks. props: x,y (px from centre), s (scale), r (deg), rx, ry, z, o (opacity), b (blur px)
+function add(node, base = {}) {
+  const it = { node, base: Object.assign({ x: 0, y: 0, s: 1, r: 0, rx: 0, ry: 0, z: 0, o: 1, b: 0 }, base), tracks: [] };
+  items.push(it); return it;
+}
+// to(item, start, dur, {props}, ease) animates from whatever value the prop has at `start`
+function to(it, start, dur, props, ease = E.out) { it.tracks.push({ start, dur, props, ease }); return it; }
+function propsAt(it, t) {
+  const v = Object.assign({}, it.base);
+  for (const tr of it.tracks) {
+    if (t < tr.start) continue;
+    const p = tr.dur <= 0 ? 1 : Math.min(1, (t - tr.start) / tr.dur), e = tr.ease(p);
+    for (const k in tr.props) {
+      const from = tr._from && k in tr._from ? tr._from[k] : v[k];
+      v[k] = from + (tr.props[k] - from) * e;
+    }
+  }
+  return v;
+}
+// fix "from" values so later tracks start where earlier ones ended
+function freeze() {
+  for (const it of items) {
+    it.tracks.sort((a, b) => a.start - b.start);
+    for (const tr of it.tracks) {
+      const save = it.tracks; it.tracks = save.filter(x => x.start < tr.start || (x.start === tr.start && x !== tr && save.indexOf(x) < save.indexOf(tr)));
+      const at = propsAt(it, tr.start); it.tracks = save;
+      tr._from = {}; for (const k in tr.props) tr._from[k] = at[k];
+    }
+  }
+}
+function apply(it, t) {
+  const v = propsAt(it, t);
+  it.node.style.transform = `translate(-50%,-50%) translate3d(${v.x}px,${v.y}px,${v.z}px) rotateX(${v.rx}deg) rotateY(${v.ry}deg) rotate(${v.r}deg) scale(${v.s})`;
+  it.node.style.opacity = Math.max(0, Math.min(1, v.o));
+  it.node.style.filter = v.b > 0.05 ? `blur(${v.b}px)` : "none";
+  it.node.style.visibility = v.o <= 0.001 ? "hidden" : "visible";
+}
+const hooks = []; // custom per-frame drawing: fn(t)
+const SFX = [];   // sound cues exported for the audio mix
+const cue = (at, name, gain = 1) => SFX.push({ at: +at.toFixed(3), name, gain });
+
+// ------------------------------------------------------------------ background
+el(`<div class="glow" style="width:${W*0.9}px;height:${W*0.9}px;left:${-W*0.35}px;top:${-W*0.25}px;background:#dfe8d6"></div>`);
+el(`<div class="glow" style="width:${W}px;height:${W}px;right:${-W*0.45}px;bottom:${-W*0.3}px;background:#e9e4d2"></div>`);
+
+// helper: a word that blurs in from the right / out to the left
+const big = PORTRAIT ? 170 : 150, mid = PORTRAIT ? 110 : 96;
+function word(text, cls, size, x, y) {
+  return add(el(`<div class="abs word ${cls}" style="font-size:${size*FS}px">${text}</div>`), { x, y, o: 0 });
+}
+// a row of words, measured so the gaps are even; returns items with .w (width)
+function row(list, size, y, gapEm = .28) {
+  const its = list.map(([t, c]) => word(t, c, size, 0, y));
+  const ws = its.map(it => it.node.getBoundingClientRect().width);
+  const gap = size * FS * gapEm, total = ws.reduce((a, b) => a + b, 0) + gap * (ws.length - 1);
+  let x = -total / 2;
+  its.forEach((it, i) => { it.base.x = x + ws[i] / 2; it.w = ws[i]; x += ws[i] + gap; });
+  return its;
+}
+function blurIn(it, t, dx = 60, dur = .45) { it.base.x0 = it.base.x; to(it, t, 0, { x: it.base.x + dx, o: 0, b: 14 }); to(it, t, dur, { x: it.base.x, o: 1, b: 0 }, E.out5); }
+function out(it, t, dur = .28, extra = {}) { to(it, t, dur, Object.assign({ o: 0, b: 16 }, extra), E.in); }
+
+// ================================================================== SCENE 1: kinetic words (0 – 3.6)
+const B = 0.5; // one beat at 120 bpm
+const [w1a, w1b] = row([["Find", "sage"], ["vegan", "ink"]], mid, 0);
+blurIn(w1a, 0.15); blurIn(w1b, 0.55); cue(0.15, "pop"); cue(0.55, "pop");
+out(w1a, 1.15); out(w1b, 1.15);
+const cats = ["Bags", "Shoes", "Wallets", "Beauty"];
+cats.forEach((c, i) => {
+  const t0 = 1.25 + i * B;
+  const it = word(c, i % 2 ? "ink" : "sage", big, 0, 0);
+  to(it, t0, 0, { s: 1.5, o: 0, b: 22 }); to(it, t0, .32, { s: 1, o: 1, b: 0 }, E.out5);
+  out(it, t0 + B - .12, .14, { s: .9 });
+  cue(t0, "whip", .7);
+});
+const [w3a, w3b] = row([["Made in", "sage"], ["India", "ink"]], mid, 0);
+blurIn(w3a, 3.25); blurIn(w3b, 3.5); cue(3.25, "pop"); cue(3.5, "pop");
+
+// ================================================================== SCENE 2: glass tile + zoom-through (3.9 – 6.4)
+const lineY = PORTRAIT ? 0 : 0;
+const shiftL = PORTRAIT ? -250 : -280;
+to(w3a, 3.95, .5, { y: PORTRAIT ? -210 : -190 }, E.inout);
+to(w3b, 3.95, .5, { y: PORTRAIT ? -210 : -190 }, E.inout);
+const tile = add(el(`<div class="abs tile">${LEAF("#fff")}</div>`), { o: 0, s: 0 });
+to(tile, 4.05, 0, { o: 1, r: -25 }); to(tile, 4.05, .6, { s: 1, r: 0 }, E.back); cue(4.05, "pop", 1);
+const w4 = word("without animals", "sage", mid, 0, PORTRAIT ? 220 : 200);
+blurIn(w4, 4.45); cue(4.45, "pop");
+// cursor
+const cur = add(el(`<div class="abs" id="cursor">${CURSOR}</div>`), { x: 420, y: 520, o: 0 });
+to(cur, 4.85, .1, { o: 1 }); to(cur, 4.85, .6, { x: 60, y: 70 }, E.inout);
+to(cur, 5.5, .08, { s: .82 }); to(cur, 5.6, .12, { s: 1 }); cue(5.5, "click");
+to(tile, 5.5, .08, { s: .92 }); to(tile, 5.6, .15, { s: 1.04 });
+out(w3a, 5.7, .25); out(w3b, 5.7, .25); out(w4, 5.7, .25); to(cur, 5.7, .2, { o: 0 });
+to(tile, 5.75, .7, { s: 14, o: 0 }, E.in); cue(5.7, "whoosh", 1);
+
+// ================================================================== SCENE 3: website window + search (6.2 – 10.4)
+const win = add(el(`<div class="abs win">
+  <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><div class="url">veganduniya.com</div></div>
+  <div class="body">
+    <div class="nav"><img src="logo.png"><div class="links"><span>Categories</span><span>How we verify</span><span>Blog</span></div></div>
+    <div class="h1">Find <em>vegan</em> products<br>from Indian brands</div>
+    <div class="search"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#9a9e94" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <span class="q" id="q"></span><span class="caret" id="caret"></span><span class="ph" id="qph">Search bags, shoes, beauty…</span><span class="go" id="go">Search</span></div>
+    <div class="chips" id="chips"><span class="chip">Bags</span><span class="chip">Wallets</span><span class="chip">Footwear</span><span class="chip">Skincare</span><span class="chip">Clothing</span></div>
+    <div class="results" id="res"></div>
+  </div></div>`), { o: 0, s: .6, rx: 28, ry: -18, y: 140 });
+const phs = ["linear-gradient(140deg,#e6ebe1,#cfd9c7)", "linear-gradient(140deg,#efeadb,#ddd2b4)", "linear-gradient(140deg,#e3ece0,#b9cdb0)", "linear-gradient(140deg,#ece8e1,#d6cdbf)"];
+const resNode = win.node.querySelector("#res");
+const resCards = ["Wallets", "Wallets", "Bags", "Wallets"].map((c, i) => {
+  const n = el(`<div class="card" style="--ph:${phs[i]}"><div class="ph">${LEAF("#4f6e44")}</div><div class="meta"><div class="cat">${c}</div><div class="badge"><i></i>Brand-declared vegan</div><div class="lines"></div></div></div>`, resNode);
+  return n;
+});
+const WS = PORTRAIT ? 1 : 0.74;
+to(win, 6.15, 0, { o: 1 }); to(win, 6.15, .9, { s: WS, rx: 10, ry: -8, y: 40 }, E.out5);
+to(win, 7.05, 2.6, { rx: 4, ry: 4, y: 0, s: WS * 1.02 }, E.inout);
+cue(6.15, "swish", .8);
+const typed = "vegan wallet";
+const TYPE0 = 7.6, TYPE_STEP = .065;
+for (let i = 0; i < typed.length; i++) if (typed[i] !== " ") cue(TYPE0 + i * TYPE_STEP, "key", .55);
+// cursor 2: to search box, click, type, press Search
+// where the search field and the Search button sit (window untransformed), so clicks land on them
+win.node.style.transform = "translate(-50%,-50%)"; resNode.style.display = "none";
+const rel = sel => { const r = win.node.querySelector(sel).getBoundingClientRect(); return [(r.left + r.width / 2 - W / 2) * WS + 22, (r.top + r.height / 2 - H / 2) * WS + 28]; };
+const [qx, qy] = rel(".search"), [gx, gy] = rel("#go");
+const cur2 = add(el(`<div class="abs" id="cursor">${CURSOR}</div>`), { x: 460, y: 700, o: 0 });
+to(cur2, 6.9, .1, { o: 1 }); to(cur2, 6.9, .55, { x: qx - 140 * WS, y: qy }, E.inout);
+to(cur2, 7.45, .08, { s: .82 }); to(cur2, 7.55, .1, { s: 1 }); cue(7.45, "click");
+to(cur2, 8.5, .4, { x: gx, y: gy }, E.inout);
+to(cur2, 8.95, .08, { s: .82 }); to(cur2, 9.05, .1, { s: 1 }); cue(8.95, "click");
+to(cur2, 9.6, .25, { o: 0 });
+cue(9.15, "pop", .6);
+hooks.push(t => {
+  const q = win.node.querySelector("#q"), ph = win.node.querySelector("#qph"), car = win.node.querySelector("#caret");
+  const n = Math.max(0, Math.min(typed.length, Math.floor((t - TYPE0) / TYPE_STEP) + 1));
+  q.textContent = t >= TYPE0 ? typed.slice(0, n) : "";
+  ph.style.display = t >= 7.5 ? "none" : "inline";
+  car.style.opacity = t >= 7.5 && t < 9.1 && Math.floor(t * 3) % 2 === 0 ? 1 : 0;
+  win.node.querySelector("#go").style.background = t >= 8.95 && t < 9.15 ? "#2e4229" : "";
+  win.node.querySelector("#chips").style.display = t >= 9.1 ? "none" : "flex";
+  resNode.style.display = t >= 9.1 ? "grid" : "none";
+  resCards.forEach((c, i) => {
+    const p = Math.max(0, Math.min(1, (t - 9.15 - i * .08) / .45)), e = E.out5(p);
+    c.style.transform = `translateY(${(1 - e) * 80}px)`; c.style.opacity = e;
+  });
+});
+// zoom into the window → tunnel
+to(win, 9.95, .55, { s: 3.2, o: 0, b: 10 }, E.in); cue(9.9, "whoosh", 1);
+
+// ================================================================== SCENE 4: 3D tunnel of screens (10.3 – 14.0)
+const tun = el(`<div id="tunnel"></div>`);
+const TD = PORTRAIT ? 1250 : 1100; // tunnel depth per panel
+const panW = PORTRAIT ? 1100 : 1200, panH = 820;
+const tunnelPanels = [];
+for (let k = 0; k < 3; k++) for (let side = 0; side < 4; side++) {
+  const cards = Array.from({ length: 6 }, (_, i) => `<div class="card" style="--ph:${phs[(i + side + k) % 4]}"><div class="ph">${LEAF("#4f6e44")}</div><div class="meta"><div class="cat">${["Bags","Shoes","Wallets","Beauty","Clothing","Belts"][(i + side*2 + k) % 6]}</div><div class="lines"></div></div></div>`).join("");
+  const p = el(`<div class="panel" style="width:${panW}px;height:${panH}px">${cards}</div>`, tun);
+  tunnelPanels.push({ p, side, k });
+}
+const tunItem = { node: tun };
+const tunnelText = [];
+row([["Bags.", "sage"], ["Shoes.", "ink"], ["Beauty.", "sage"]], PORTRAIT ? 104 : 92, 0).forEach((it, i) => {
+  const t0 = 10.75 + i * B; to(it, t0, 0, { o: 0, b: 14, y: 30 }); to(it, t0, .35, { o: 1, b: 0, y: 0 }, E.out5); cue(t0, "pop", .8);
+  out(it, 12.35, .2); tunnelText.push(it);
+});
+const allIn = word("All in <span class='sage'>one place</span>", "ink", PORTRAIT ? 118 : 104, 0, 0);
+to(allIn, 12.45, 0, { s: 1.35, b: 18, o: 0 }); to(allIn, 12.45, .5, { s: 1, b: 0, o: 1 }, E.out5); cue(12.45, "boom", .9);
+to(allIn, 13.45, .4, { s: 1.12, b: 22, o: 0 }, E.in);
+hooks.push(t => {
+  const on = t >= 10.25 && t < 14.2;
+  tun.style.display = on ? "block" : "none"; if (!on) return;
+  const p = (t - 10.25) / 3.9;
+  const fly = 2600 * E.inout(Math.min(1, p)) + 380 * p;      // camera moves forward
+  const spin = -18 + 34 * E.inout(Math.min(1, p));          // slow roll
+  const intro = Math.min(1, (t - 10.25) / .35);
+  tun.style.transform = `translate(-50%,-50%) translateZ(${fly - 900}px) rotateZ(${spin}deg)`;
+  tun.style.opacity = Math.min(intro, t > 13.7 ? Math.max(0, 1 - (t - 13.7) / .4) : 1);
+  const half = PORTRAIT ? 760 : 620;
+  for (const { p: el2, side, k } of tunnelPanels) {
+    const z = -k * TD - 400;
+    const rot = side * 90;
+    el2.style.transform = `translate(-50%,-50%) rotateZ(${rot}deg) translateY(${half}px) translateZ(${z}px) rotateX(90deg)`;
+  }
+});
+
+// ================================================================== SCENE 5: liquid swipe → counter → check + confetti (13.9 – 18.2)
+const blob = add(el(`<div class="abs" style="width:${W*1.4}px;height:${H*0.22}px;border-radius:${H*0.11}px;background:linear-gradient(90deg,#3e5836,#6b8a5e 50%,#a9c79a)"></div>`), { x: -W * 1.5, o: 1, s: 1 });
+to(blob, 13.85, .5, { x: 0 }, E.out5); cue(13.8, "swoosh", 1);
+to(blob, 14.35, .5, { s: .55, o: 0 }, E.inout);
+const bar = add(el(`<div class="abs track"><div class="fill" id="fill"></div></div>`), { o: 0, y: 60 });
+to(bar, 14.35, .45, { o: 1 }, E.out);
+const count = add(el(`<div class="abs count" style="font-size:${(PORTRAIT ? 120 : 110)*FS}px"><b id="cn">0</b><span> / 49</span></div>`), { o: 0, y: -90 });
+to(count, 14.5, .4, { o: 1, y: -110 }, E.out5);
+const cntLabel = word("vegan products checked", "ink", PORTRAIT ? 46 : 42, 0, 170);
+to(cntLabel, 14.7, 0, { o: 0, b: 10 }); to(cntLabel, 14.7, .4, { o: 1, b: 0 }, E.out5);
+const C0 = 14.55, C1 = 16.35;
+hooks.push(t => {
+  const p = Math.max(0, Math.min(1, (t - C0) / (C1 - C0))), e = E.inout(p);
+  count.node.querySelector("#cn").textContent = Math.round(49 * e);
+  bar.node.querySelector("#fill").style.width = (6 + 94 * e) + "%";
+});
+for (let i = 0; i < 10; i++) cue(C0 + .1 + i * .17, "tick", .35);
+out(count, 16.55, .25); out(cntLabel, 16.55, .25);
+to(bar, 16.55, .35, { s: .2, o: 0 }, E.in);
+const chk = add(el(`<div class="abs check"><svg viewBox="0 0 24 24" fill="none" stroke="#4f6e44" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path id="tick" d="M5 12.5l4.5 4.5L19 7.5" stroke-dasharray="24" stroke-dashoffset="24"/></svg></div>`), { o: 0, s: .2, y: 40 });
+to(chk, 16.75, .05, { o: 1 }); to(chk, 16.75, .6, { s: 1 }, E.back); cue(16.75, "chime", 1);
+const done = word("Checked.", "sage", PORTRAIT ? 104 : 96, 0, -260);
+to(done, 16.8, 0, { o: 0, b: 14, y: -230 }); to(done, 16.8, .45, { o: 1, b: 0, y: -260 }, E.out5);
+const doneSub = word("Certified or brand-declared, with proof", "ink", PORTRAIT ? 40 : 38, 0, 260);
+to(doneSub, 17.05, 0, { o: 0, b: 10 }); to(doneSub, 17.05, .4, { o: 1, b: 0 }, E.out5);
+hooks.push(t => { const p = Math.max(0, Math.min(1, (t - 16.95) / .4)); chk.node.querySelector("#tick").setAttribute("stroke-dashoffset", 24 * (1 - E.out(p))); });
+// leaf confetti (seeded)
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const confetti = Array.from({ length: 46 }, () => {
+  const c = ["#4f6e44", "#8fae7f", "#aebfa3", "#c49a3c", "#3e5836", "#cfe0c4"][Math.floor(rnd() * 6)];
+  const n = el(`<div class="leafbit" style="background:${c}"></div>`);
+  return { n, a: rnd() * Math.PI * 2, v: 500 + rnd() * 900, spin: (rnd() - .5) * 1400, sc: .6 + rnd() * 1.2, delay: rnd() * .08 };
+});
+hooks.push(t => {
+  const t0 = 16.8;
+  for (const c of confetti) {
+    const d = t - t0 - c.delay;
+    if (d < 0 || d > 1.9) { c.n.style.opacity = 0; continue; }
+    const x = W / 2 + Math.cos(c.a) * c.v * (1 - Math.exp(-d * 3)) ;
+    const y = H / 2 + 40 + Math.sin(c.a) * c.v * (1 - Math.exp(-d * 3)) + 260 * d * d;
+    c.n.style.transform = `translate(${x}px,${y}px) rotate(${c.spin * d}deg) scale(${c.sc})`;
+    c.n.style.opacity = d > 1.3 ? Math.max(0, 1 - (d - 1.3) / .6) : 1;
+  }
+});
+out(chk, 18.05, .3, { s: .7 }); out(done, 18.05, .3); out(doneSub, 18.05, .3); cue(18.0, "whoosh", .7);
+
+// ================================================================== SCENE 6: floating cards → pick one → button morphs to sparkle (18.3 – 23.0)
+const fl = [];
+const flPos = PORTRAIT
+  ? [[-300, -620, -14], [290, -560, 12], [-330, 560, 10], [300, 620, -12], [-360, 0, -6], [360, -20, 8]]
+  : [[-380, -400, -14], [380, -380, 12], [-400, 380, 10], [390, 400, -12], [-440, 0, -6], [450, 0, 8]];
+const flCats = ["Bags", "Footwear", "Wallets", "Skincare", "Clothing", "Belts"];
+flPos.forEach(([x, y, r], i) => {
+  const n = el(`<div class="abs card" style="width:${PORTRAIT ? 330 : 300}px;--ph:${phs[i % 4]}"><div class="ph">${LEAF("#4f6e44")}</div><div class="meta"><div class="cat">${flCats[i]}</div><div class="badge"><i></i>${i === 1 ? "Certified vegan" : "Brand-declared vegan"}</div></div></div>`);
+  const it = add(n, { x: x * 1.8, y: y * 1.8, r: r * 3, ry: 40, o: 0, s: .8 });
+  to(it, 18.3 + i * .06, .05, { o: 1 }); to(it, 18.3 + i * .06, .9, { x, y, r, ry: 0, s: 1 }, E.out5);
+  to(it, 19.2, 1.6, { y: y + (i % 2 ? -26 : 26), r: r * .6 }, E.inout);
+  fl.push(it);
+});
+cue(18.3, "swish", .9);
+const cmp = word("Compare <span class='sage'>in one place</span>", "ink", PORTRAIT ? 88 : 80, 0, 0);
+to(cmp, 18.6, 0, { o: 0, b: 16, s: 1.1 }); to(cmp, 18.6, .45, { o: 1, b: 0, s: 1 }, E.out5); cue(18.6, "pop");
+out(cmp, 20.55, .25);
+// cards fly out except the chosen one, which comes to centre
+fl.forEach((it, i) => { if (i !== 0) to(it, 20.6, .45, { x: it.base.x, o: 0, s: .7, b: 8 }, E.in); });
+to(fl[0], 20.6, .6, { x: 0, y: -90, r: 0, s: 1.55 }, E.inout); cue(20.6, "whoosh", .7);
+const cur3 = add(el(`<div class="abs" id="cursor">${CURSOR}</div>`), { x: 420, y: 760, o: 0 });
+const btnY = PORTRAIT ? 470 : 380;
+const btn = add(el(`<div class="abs btn" id="btn">Buy from the brand <span>→</span></div>`), { o: 0, y: btnY + 40 });
+to(btn, 21.15, .45, { o: 1, y: btnY }, E.out5); cue(21.15, "pop");
+to(cur3, 21.3, .1, { o: 1 }); to(cur3, 21.3, .55, { x: 90, y: btnY + 30 }, E.inout);
+to(cur3, 21.9, .08, { s: .82 }); to(cur3, 22.0, .1, { s: 1 }); cue(21.9, "click");
+to(btn, 21.9, .08, { s: .94 }); to(btn, 22.0, .15, { s: 1.03 });
+hooks.push(t => { btn.node.classList.toggle("on", t >= 21.95); });
+to(cur3, 22.1, .2, { o: 0 });
+out(fl[0], 22.15, .3, { s: 1.3 });
+to(btn, 22.3, .35, { s: .25, y: 0, o: 0, b: 6 }, E.in);
+const star = add(el(`<div class="abs" style="width:300px;height:300px">${STAR}</div>`), { o: 0, s: .2 });
+to(star, 22.45, .05, { o: 1 }); to(star, 22.45, .45, { s: 1.1, r: 45 }, E.back); cue(22.4, "shimmer", 1);
+to(star, 22.95, .35, { s: .14, r: 120 }, E.in);
+
+// ================================================================== SCENE 7: Search. Compare. Buy. (23.2 – 25.8)
+const trio = [["Search.", "sage"], ["Compare.", "sage"], ["Buy.", "ink"]];
+const trioIt = row(trio, PORTRAIT ? 86 : 80, 0);
+const trioX = trioIt.map(it => it.base.x + it.w / 2 + 26);
+trioIt.forEach((it, i) => {
+  const t0 = 23.3 + i * B; to(it, t0, 0, { o: 0, b: 12, y: 24 }); to(it, t0, .35, { o: 1, b: 0, y: 0 }, E.out5); cue(t0, "pop", .8);
+});
+// the little sparkle hops after each word
+to(star, 23.3, .0, { s: .14, x: trioX[0], y: -48, r: 0 });
+to(star, 23.8, .3, { x: trioX[1], y: -48 }, E.inout);
+to(star, 24.3, .3, { x: trioX[2], y: -48 }, E.inout);
+to(star, 25.05, .3, { o: 0, s: .05 }, E.in);
+trioIt.forEach(it => out(it, 25.15, .3));
+cue(24.95, "riser", 1);
+
+// ================================================================== SCENE 8: logo reveal (25.5 – 30)
+const live = add(el(`<div class="abs pill">Now live</div>`), { o: 0, y: PORTRAIT ? -230 : -200 });
+const logo = add(el(`<img class="abs" src="logo.png" style="width:${PORTRAIT ? 620 : 560}px">`), { o: 0, s: 1.25, b: 24 });
+to(logo, 25.5, .8, { o: 1, s: 1, b: 0 }, E.out5); cue(25.5, "boom", 1);
+to(live, 26.1, 0, { o: 0, b: 10, y: PORTRAIT ? -200 : -170 }); to(live, 26.1, .45, { o: 1, b: 0, y: PORTRAIT ? -230 : -200 }, E.out5); cue(26.1, "pop", .7);
+const url = add(el(`<div class="abs url2">veganduniya.com</div>`), { o: 0, y: PORTRAIT ? 230 : 210 });
+to(url, 26.4, 0, { o: 0, b: 10, y: PORTRAIT ? 260 : 240 }); to(url, 26.4, .45, { o: 1, b: 0, y: PORTRAIT ? 230 : 210 }, E.out5);
+const tag = word("Vegan products from Indian brands", "ink", PORTRAIT ? 40 : 36, 0, PORTRAIT ? 310 : 285);
+to(tag, 26.7, 0, { o: 0, b: 8 }); to(tag, 26.7, .45, { o: .75, b: 0 }, E.out5);
+to(logo, 26.3, 3.4, { s: 1.04 }, E.linear);
+
+window.DURATION = 30;
+window.SFX = SFX.sort((a, b) => a.at - b.at);
+freeze();
+window.__seek = t => { for (const it of items) apply(it, t); for (const h of hooks) h(t); };
+window.__seek(0);
+</script>
+</body>
+</html>

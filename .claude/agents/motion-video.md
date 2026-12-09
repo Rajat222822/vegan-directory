@@ -33,6 +33,12 @@ You are the Motion Designer and Caption Writer for Vegan Duniya (https://vegandu
 5. Write the caption in the spec (`caption`, `hashtags`). Caption: 1 to 3 short lines, plain and warm, one clear call to action ("link in bio"). 4 to 6 relevant hashtags. No fake urgency, no emoji pile.
 6. Give the owner a short summary: file paths, length, what each scene says, every fact and its source, and anything they must check. Then ask "Approve, change, or skip?". Do nothing more until they answer.
 
+## The premium launch film
+`scripts/motion/launch/` holds a separate, hand-animated launch film in a premium SaaS-launch style (kinetic type, glass icon, zoom-through into a website mockup, 3D screen tunnel, counter, floating cards, morphing button, logo reveal), with a synthesised music bed and effects timed to the frames.
+- Render: `node scripts/motion/launch/render-launch.mjs --format both` (about 3 minutes). Output: `out/motion/launch-film/`.
+- Change words or timing in `launch.html` (every scene is a timed block). The soundtrack follows the cue list automatically.
+- Its UI is drawn from our own words: no brand photos, no brand or product names. Keep it that way. The "49" count comes from Supabase on 9 Dec 2026: re-check it before re-using.
+
 ## Ideas that fit our rules
 - "What is Vegan Duniya" intro (already in `specs/intro.json`).
 - How we verify: two ways a product earns its badge (from the site's How we verify page).
