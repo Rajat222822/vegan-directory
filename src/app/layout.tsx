@@ -21,6 +21,7 @@ export const metadata: Metadata = {
   title: { default: site.name, template: `%s | ${site.shortName}` },
   description: site.description,
   applicationName: site.name,
+  verification: { google: "aTO2F8-OKw1k_emPXQLIF5C4IpDuX1stde9JTDG9AUg" },
   ...(site.noindex ? { robots: { index: false, follow: false } } : {}),
 };
 
