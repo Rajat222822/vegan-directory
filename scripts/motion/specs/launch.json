@@ -1,0 +1,14 @@
+{
+  "slug": "launch",
+  "title": "Vegan Duniya is live",
+  "caption": "Vegan Duniya is live! A free directory of vegan products from Indian brands: bags, shoes, wallets, clothes and beauty made without animals. Search, compare and buy straight from the brand. Link in bio.",
+  "hashtags": ["veganindia", "vegan", "crueltyfree", "veganfashion", "madeinindia"],
+  "scenes": [
+    { "type": "title", "kicker": "Now live", "headline": "Vegan Duniya is *live*", "sub": "Vegan products from Indian brands, in one place.", "seconds": 3.4 },
+    { "type": "point", "headline": "Bags, shoes, wallets, clothes and *beauty*", "sub": "Made without animals." },
+    { "type": "stat", "number": "49", "label": "vegan *products* to start with", "source": "Vegan Duniya directory, 9 Dec 2026", "seconds": 3.4 },
+    { "type": "list", "headline": "How it *works*", "items": ["Search by category", "Compare prices", "Buy straight from the brand"], "seconds": 4.2 },
+    { "type": "point", "headline": "Every badge shows *how* we checked", "sub": "Certified, or declared by the brand." },
+    { "type": "outro", "cta": "Find *vegan* products from Indian brands", "seconds": 3.8 }
+  ]
+}

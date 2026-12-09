@@ -17,6 +17,10 @@
  *   outro: { cta }                         logo and veganduniya.com are added automatically
  *   scene.seconds (optional, default 3.2)
  *
+ * Sound: small effects made by scripts/motion/make-sfx.py (generated here, no licences) are mixed in
+ * automatically (whoosh on scene changes, pop/tick/thump on text, chime on the end card). Set
+ * "sound": false in the spec for a silent video. Add trending music in Instagram itself.
+ *
  * No brand photos are used. Only text, our logo and our colours.
  */
 import { createRequire } from "node:module";
@@ -125,6 +129,22 @@ function pageHtml(fmt, total) {
   </style></head><body><div class="bg"></div><div class="bar"></div>${scenes}</body></html>`;
 }
 
+// ---- sound ---------------------------------------------------------------------------------------
+function soundEvents() {
+  const ev = [{ file: "riser", at: 0 }];
+  let t = 0;
+  spec.scenes.forEach((s, i) => {
+    const at = (k) => t + 0.25 + k * 0.18; // same timing as the on-screen text
+    if (i > 0) ev.push({ file: "whoosh", at: Math.max(0, t - 0.05) });
+    if (s.type === "stat") ev.push({ file: "thump", at: at(0) });
+    else if (s.type === "list") s.items.forEach((_, k) => ev.push({ file: "tick", at: at(k + 1) }));
+    else if (s.type === "outro") ev.push({ file: "chime", at: at(2) });
+    else ev.push({ file: "pop", at: at(s.type === "title" && s.kicker ? 1 : 0) });
+    t += s.seconds ?? 3.2;
+  });
+  return ev;
+}
+
 // ---- render --------------------------------------------------------------------------------------
 const total = spec.scenes.reduce((n, s) => n + (s.seconds ?? 3.2), 0);
 const outDir = path.join(root, "out", "motion", spec.slug);
@@ -150,9 +170,19 @@ for (const fmt of formats) {
   await page.screenshot({ path: path.join(outDir, `${spec.slug}-${fmt}-cover.png`) });
   await page.close();
   const mp4 = path.join(outDir, `${spec.slug}-${fmt}.mp4`);
+  const ev = spec.sound === false ? [] : soundEvents();
+  const audioIn = ev.length
+    ? ev.flatMap((e) => ["-i", path.join(here, "sfx", `${e.file}.wav`)])
+    : ["-f", "lavfi", "-i", "anullsrc=r=44100:cl=stereo"];
+  const filter = ev.length
+    ? ["-filter_complex",
+        ev.map((e, k) => `[${k + 1}:a]adelay=${Math.round(e.at * 1000)}:all=1[a${k}]`).join(";") + ";" +
+        ev.map((_, k) => `[a${k}]`).join("") + `amix=inputs=${ev.length}:normalize=0:dropout_transition=0,volume=0.9,apad,atrim=0:${total},afade=t=out:st=${total - 0.6}:d=0.6[aout]`,
+       "-map", "0:v", "-map", "[aout]"]
+    : [];
   const r = spawnSync("ffmpeg", ["-y", "-loglevel", "error", "-framerate", String(FPS), "-i", path.join(work, "f%05d.jpg"),
-    "-f", "lavfi", "-i", "anullsrc=r=44100:cl=stereo", "-shortest", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "18",
-    "-c:a", "aac", "-movflags", "+faststart", mp4], { stdio: "inherit" });
+    ...audioIn, ...filter, "-shortest", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "18",
+    "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", mp4], { stdio: "inherit" });
   if (r.status !== 0) throw new Error("ffmpeg failed");
   fs.rmSync(work, { recursive: true, force: true });
   console.log(`${fmt}: ${path.relative(root, mp4)} (${total.toFixed(1)}s, ${f.w}x${f.h})`);
