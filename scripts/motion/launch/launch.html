@@ -4,7 +4,8 @@
   3D screen tunnel, counter, floating cards, morphing button, logo reveal).
   Everything is a pure function of time: window.__seek(t) draws the frame for t seconds,
   so render-launch.mjs can step it frame by frame. Size comes from ?w=1080&h=1920.
-  No brand photos, no brand or product names: the UI is drawn here from our own words.
+  Product cards use REAL products, prices and photos (products.json, from Supabase). The photos belong
+  to the brands and permission is not yet given: the owner decides before posting.
 -->
 <html>
 <head>
@@ -12,22 +13,23 @@
 <style>
 :root{
   --bg:#f6f7f2; --ink:#1b1d19; --mute:#6b6f66; --line:#e3e6dc;
-  --s300:#aebfa3; --s400:#8fae7f; --s500:#6b8a5e; --s600:#4f6e44; --s700:#3e5836; --s800:#2e4229;
-  --gold:#c49a3c;
+  --s300:#86efac; --s400:#34d399; --s500:#10b981; --s600:#059669; --s700:#047857; --s800:#065f46;
+  --gold:#f5b700; --lime:#84cc16; --teal:#0d9488;
+  --grad:linear-gradient(100deg,#047857 0%,#10b981 35%,#84cc16 70%,#f5b700 100%);
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:var(--W);height:var(--H);overflow:hidden;background:var(--bg);
   font-family:"Inter Display","Inter",system-ui,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
 #stage{position:absolute;inset:0;overflow:hidden;perspective:1800px}
-.glow{position:absolute;border-radius:50%;filter:blur(90px);opacity:.55;pointer-events:none}
+.glow{position:absolute;border-radius:50%;filter:blur(110px);opacity:.42;pointer-events:none}
 .abs{position:absolute;left:50%;top:50%;will-change:transform,opacity,filter}
 .word{white-space:nowrap;font-weight:500;letter-spacing:-.035em;line-height:1}
-.sage{background:linear-gradient(100deg,var(--s500),var(--s400) 60%,#a9c79a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sage{background:linear-gradient(100deg,#047857 0%,#10b981 40%,#84cc16 85%);-webkit-background-clip:text;background-clip:text;color:transparent}
 .ink{color:var(--ink)}
 /* glass leaf tile */
 .tile{width:var(--tile);height:var(--tile);border-radius:calc(var(--tile)*.24);
-  background:linear-gradient(150deg,#cfe0c4 0%,#8fae7f 45%,#4f6e44 100%);
-  box-shadow:0 40px 80px -20px rgba(46,66,41,.45), inset 0 2px 0 rgba(255,255,255,.7), inset 0 -10px 30px rgba(30,50,25,.25);
+  background:linear-gradient(150deg,#ecfccb 0%,#84cc16 30%,#10b981 62%,#047857 100%);
+  box-shadow:0 40px 90px -20px rgba(5,150,105,.55), inset 0 2px 0 rgba(255,255,255,.7), inset 0 -10px 30px rgba(30,50,25,.25);
   display:flex;align-items:center;justify-content:center;overflow:hidden}
 .tile:before{content:"";position:absolute;inset:0;border-radius:inherit;
   background:linear-gradient(160deg,rgba(255,255,255,.65),rgba(255,255,255,0) 45%)}
@@ -44,15 +46,15 @@ html,body{width:var(--W);height:var(--H);overflow:hidden;background:var(--bg);
 .nav img{height:54px}
 .nav .links{display:flex;gap:26px;font-size:21px;color:var(--mute)}
 .h1{font-size:62px;line-height:1.04;letter-spacing:-.04em;font-weight:600}
-.h1 em{font-style:italic;color:var(--s600)}
+.h1 em{font-style:italic;background:linear-gradient(100deg,#047857,#10b981 50%,#84cc16);-webkit-background-clip:text;background-clip:text;color:transparent;padding-right:.08em}
 .search{margin-top:34px;height:86px;border-radius:43px;border:2px solid var(--line);display:flex;align-items:center;
   padding:0 30px;gap:18px;font-size:30px;color:#9a9e94;background:#fbfbf8}
 .search .q{color:var(--ink)}
-.search .caret{width:3px;height:36px;background:var(--s600)}
-.search .go{margin-left:auto;height:58px;padding:0 30px;border-radius:29px;background:var(--s700);color:#fff;font-size:24px;display:flex;align-items:center;font-weight:600}
+.search .caret{width:3px;height:36px;background:#10b981}
+.search .go{margin-left:auto;height:58px;padding:0 30px;border-radius:29px;background:linear-gradient(100deg,#047857,#10b981);color:#fff;font-size:24px;display:flex;align-items:center;font-weight:600}
 .chips{display:flex;gap:12px;margin-top:26px;flex-wrap:wrap}
-.chip{font-size:21px;padding:10px 20px;border-radius:999px;background:#eef1ea;color:var(--s700)}
-.results{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:34px}
+.chip{font-size:21px;padding:10px 20px;border-radius:999px;background:#ecfdf5;color:#047857}
+.results{display:grid;grid-template-columns:1fr 1fr 1fr;gap:26px 22px;margin-top:34px}
 /* product card mockup (no photos, no names) */
 .card{background:#fff;border-radius:24px;overflow:hidden;border:1px solid var(--line);box-shadow:0 20px 50px -24px rgba(40,60,35,.35)}
 .card .ph{aspect-ratio:4/3.2;background:var(--ph,linear-gradient(140deg,#e6ebe1,#cfd9c7));display:flex;align-items:center;justify-content:center}
@@ -65,31 +67,47 @@ html,body{width:var(--W);height:var(--H);overflow:hidden;background:var(--bg);
 /* tunnel */
 #tunnel{position:absolute;left:50%;top:50%;transform-style:preserve-3d}
 .panel{position:absolute;background:#fff;border-radius:40px;box-shadow:0 0 0 2px rgba(40,60,35,.06),0 40px 80px -30px rgba(40,60,35,.3);overflow:hidden;
-  padding:44px;display:grid;grid-template-columns:repeat(3,1fr);gap:26px;backface-visibility:hidden}
+  padding:40px;display:grid;grid-template-columns:repeat(4,1fr);gap:26px;backface-visibility:hidden;align-content:start}
 .panel .card{border-radius:20px}
 .panel .card .meta{padding:14px 16px}
 .panel .card .cat{font-size:18px}
 /* cursor */
 #cursor{width:72px;height:72px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.25))}
 /* progress */
-.track{width:var(--barW);height:64px;border-radius:32px;background:rgba(79,110,68,.10);overflow:hidden}
-.fill{height:100%;border-radius:32px;background:linear-gradient(90deg,#c9dbbd,#8fae7f 45%,#4f6e44);box-shadow:0 20px 40px -10px rgba(79,110,68,.5)}
+.track{width:var(--barW);height:64px;border-radius:32px;background:rgba(16,185,129,.12);overflow:hidden}
+.fill{height:100%;border-radius:32px;background:linear-gradient(90deg,#f5b700,#84cc16 35%,#10b981 70%,#0d9488);box-shadow:0 20px 40px -10px rgba(16,185,129,.6)}
 .count{font-weight:500;letter-spacing:-.04em;line-height:1}
 .count b{font-weight:500;color:var(--s600)}
-.count span{color:var(--s300)}
-.check{width:var(--chk);height:var(--chk);border-radius:50%;border:4px solid var(--s400);
-  background:radial-gradient(circle at 35% 30%,#fff,#eef3ea);box-shadow:0 30px 60px -20px rgba(79,110,68,.5);display:flex;align-items:center;justify-content:center}
+.count span{color:#a7d7b8}
+.check{width:var(--chk);height:var(--chk);border-radius:50%;border:5px solid #34d399;
+  background:radial-gradient(circle at 35% 30%,#fff,#ecfdf5);box-shadow:0 30px 70px -18px rgba(16,185,129,.65);display:flex;align-items:center;justify-content:center}
 .check svg{width:46%}
 .leafbit{position:absolute;left:0;top:0;width:26px;height:16px;border-radius:0 100% 0 100%}
 .btn{height:112px;padding:0 56px;border-radius:56px;font-size:40px;font-weight:600;display:flex;align-items:center;gap:18px;letter-spacing:-.02em;
   background:#1b1d19;color:#fff;box-shadow:0 30px 60px -20px rgba(30,40,25,.5)}
-.btn.on{background:linear-gradient(100deg,#4f6e44,#8fae7f)}
-.pill{font-size:30px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--s700);background:#e6ebe1;padding:14px 30px;border-radius:999px}
-.url2{font-size:44px;font-weight:600;color:var(--s700);letter-spacing:-.01em}
+.btn.on{background:linear-gradient(100deg,#047857,#10b981 45%,#84cc16);box-shadow:0 30px 70px -18px rgba(16,185,129,.7)}
+.pill{font-size:30px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:#fff;background:linear-gradient(100deg,#047857,#10b981 55%,#84cc16);padding:14px 32px;border-radius:999px;box-shadow:0 18px 40px -14px rgba(16,185,129,.7)}
+.url2{font-size:46px;font-weight:700;letter-spacing:-.01em;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+/* real product card, same layout as the website's ProductCard */
+.pc{width:var(--cw,300px);font-size:calc(var(--cw,300px) / 300 * 16px)}
+.pc .im{position:relative;aspect-ratio:4/5;border-radius:1.1em;overflow:hidden;background:#fff;box-shadow:0 1.6em 3.2em -1.4em rgba(6,78,59,.45),0 0 0 1px rgba(6,78,59,.06)}
+.pc .im img{width:100%;height:100%;object-fit:cover;display:block}
+.pc .vb{position:absolute;left:.75em;bottom:.75em;display:inline-flex;align-items:center;gap:.35em;white-space:nowrap;border-radius:999px;
+  background:rgba(255,255,255,.92);padding:.3em .7em;font-size:.78em;font-weight:600;color:#065f46}
+.pc .vb svg{width:1.05em;height:1.05em}
+.pc .vb s{text-decoration:none;color:#6b6f66;font-weight:500}
+.pc .tx{margin-top:.75em;display:flex;flex-direction:column;gap:.18em}
+.pc .br{font-size:.72em;text-transform:uppercase;letter-spacing:.14em;color:#6b6f66}
+.pc .nm{font-size:1em;font-weight:500;line-height:1.25;color:#1b1d19;letter-spacing:-.01em}
+.pc .pr{margin-top:.3em;font-size:1.18em;font-weight:700;letter-spacing:-.02em;color:#1b1d19}
+.pc.white .tx{background:#fff;margin-top:0;padding:.7em .8em .9em;border-radius:0 0 1.1em 1.1em}
+.pc.white .im{border-radius:1.1em 1.1em 0 0;box-shadow:none}
+.pc.white{border-radius:1.1em;box-shadow:0 1.6em 3.2em -1.4em rgba(6,78,59,.45);background:#fff}
 </style>
 </head>
 <body>
 <div id="stage"></div>
+<script src="products.js"></script>
 <script>
 // ------------------------------------------------------------------ setup
 const Q = new URLSearchParams(location.search);
@@ -105,8 +123,15 @@ const stage = document.getElementById("stage");
 const FS = PORTRAIT ? 1 : 0.92; // font scale for the 4:5 post
 
 const LEAF = c => `<svg viewBox="0 0 24 24" fill="none"><path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14Zm0 0 7-7" stroke="${c}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-const STAR = `<svg viewBox="0 0 100 100"><defs><linearGradient id="sg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#cfe0c4"/><stop offset=".5" stop-color="#8fae7f"/><stop offset="1" stop-color="#3e5836"/></linearGradient></defs><path d="M50 0C54 34 66 46 100 50C66 54 54 66 50 100C46 66 34 54 0 50C34 46 46 34 50 0Z" fill="url(#sg)"/></svg>`;
+const STAR = `<svg viewBox="0 0 100 100"><defs><linearGradient id="sg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fef08a"/><stop offset=".45" stop-color="#84cc16"/><stop offset="1" stop-color="#059669"/></linearGradient></defs><path d="M50 0C54 34 66 46 100 50C66 54 54 66 50 100C46 66 34 54 0 50C34 46 46 34 50 0Z" fill="url(#sg)"/></svg>`;
 const CURSOR = `<svg viewBox="0 0 24 24"><path d="M5 2.5l13.5 11.2-6.2.6 3.7 7.2-2.6 1.3-3.7-7.2L5 20.2z" fill="#111" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></svg>`;
+
+const PRODUCTS = window.PRODUCTS || [];
+const P = slug => PRODUCTS.find(p => p.slug === slug) || PRODUCTS[0];
+const inr = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 });
+const SHIELD = `<svg viewBox="0 0 20 20" fill="currentColor"><path d="M10 1.5 3.5 4v5.2c0 4.1 2.8 7.8 6.5 9.3 3.7-1.5 6.5-5.2 6.5-9.3V4L10 1.5Zm-1.1 11.6L5.9 10l1.2-1.2 1.8 1.9 4-4 1.2 1.2-5.2 5.2Z"/></svg>`;
+// same structure as the website's ProductCard: photo with vegan badge, brand, name, price
+const pcard = (p, w, cls = "") => `<div class="pc ${cls}" style="--cw:${w}px"><div class="im"><img src="img/${p.slug}.jpg"><span class="vb">${SHIELD}Vegan<s>&nbsp;·&nbsp;</s>Brand-declared</span></div><div class="tx"><div class="br">${p.brand}</div><div class="nm">${p.name}</div><div class="pr">${inr.format(p.price)}</div></div></div>`;
 
 function el(html, parent = stage) {
   const t = document.createElement("template"); t.innerHTML = html.trim();
@@ -120,6 +145,7 @@ const E = {
   out5: p => 1 - Math.pow(1 - p, 5),
   in: p => p * p * p,
   inout: p => (p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2),
+  smooth: p => (p < .5 ? 16 * p ** 5 : 1 - Math.pow(-2 * p + 2, 5) / 2),
   back: p => { const c = 1.9; return 1 + (c + 1) * Math.pow(p - 1, 3) + c * Math.pow(p - 1, 2); },
 };
 const items = [];
@@ -165,8 +191,15 @@ const SFX = [];   // sound cues exported for the audio mix
 const cue = (at, name, gain = 1) => SFX.push({ at: +at.toFixed(3), name, gain });
 
 // ------------------------------------------------------------------ background
-el(`<div class="glow" style="width:${W*0.9}px;height:${W*0.9}px;left:${-W*0.35}px;top:${-W*0.25}px;background:#dfe8d6"></div>`);
-el(`<div class="glow" style="width:${W}px;height:${W}px;right:${-W*0.45}px;bottom:${-W*0.3}px;background:#e9e4d2"></div>`);
+const g1 = el(`<div class="glow" style="width:${W*0.95}px;height:${W*0.95}px;left:${-W*0.35}px;top:${-W*0.25}px;background:#6ee7b7"></div>`);
+const g2 = el(`<div class="glow" style="width:${W}px;height:${W}px;right:${-W*0.45}px;bottom:${-W*0.3}px;background:#fcd34d"></div>`);
+el(`<div class="glow" style="width:${W*0.7}px;height:${W*0.7}px;right:${-W*0.3}px;top:${H*0.18}px;background:#bef264;opacity:.3"></div>`);
+el(`<div class="glow" style="width:${W*0.7}px;height:${W*0.7}px;left:${-W*0.3}px;bottom:${H*0.12}px;background:#5eead4;opacity:.3"></div>`);
+// slow, continuous drift so the background is never frozen between scenes
+hooks.push(t => {
+  g1.style.transform = `translate(${Math.sin(t * .23) * 90}px,${Math.cos(t * .19) * 70}px) scale(${1 + .08 * Math.sin(t * .31)})`;
+  g2.style.transform = `translate(${Math.cos(t * .21) * -80}px,${Math.sin(t * .17) * -90}px) scale(${1 + .1 * Math.cos(t * .27)})`;
+});
 
 // helper: a word that blurs in from the right / out to the left
 const big = PORTRAIT ? 170 : 150, mid = PORTRAIT ? 110 : 96;
@@ -194,8 +227,10 @@ const cats = ["Bags", "Shoes", "Wallets", "Beauty"];
 cats.forEach((c, i) => {
   const t0 = 1.25 + i * B;
   const it = word(c, i % 2 ? "ink" : "sage", big, 0, 0);
-  to(it, t0, 0, { s: 1.5, o: 0, b: 22 }); to(it, t0, .32, { s: 1, o: 1, b: 0 }, E.out5);
-  out(it, t0 + B - .12, .14, { s: .9 });
+  // cross-fade: the next word arrives while this one is still leaving
+  to(it, t0, 0, { s: 1.35, o: 0, b: 18 }); to(it, t0, .4, { s: 1, o: 1, b: 0 }, E.out5);
+  if (i < cats.length - 1) to(it, t0 + B - .08, .24, { s: .82, o: 0, b: 14 }, E.smooth);
+  else to(it, t0 + B - .08, .3, { s: .82, o: 0, b: 14 }, E.smooth);
   cue(t0, "whip", .7);
 });
 const [w3a, w3b] = row([["Made in", "sage"], ["India", "ink"]], mid, 0);
@@ -216,7 +251,7 @@ to(cur, 4.85, .1, { o: 1 }); to(cur, 4.85, .6, { x: 60, y: 70 }, E.inout);
 to(cur, 5.5, .08, { s: .82 }); to(cur, 5.6, .12, { s: 1 }); cue(5.5, "click");
 to(tile, 5.5, .08, { s: .92 }); to(tile, 5.6, .15, { s: 1.04 });
 out(w3a, 5.7, .25); out(w3b, 5.7, .25); out(w4, 5.7, .25); to(cur, 5.7, .2, { o: 0 });
-to(tile, 5.75, .7, { s: 14, o: 0 }, E.in); cue(5.7, "whoosh", 1);
+to(tile, 5.72, .6, { s: 16, o: 0, b: 6 }, E.in); cue(5.7, "whoosh", 1);
 
 // ================================================================== SCENE 3: website window + search (6.2 – 10.4)
 const win = add(el(`<div class="abs win">
@@ -229,17 +264,17 @@ const win = add(el(`<div class="abs win">
     <div class="chips" id="chips"><span class="chip">Bags</span><span class="chip">Wallets</span><span class="chip">Footwear</span><span class="chip">Skincare</span><span class="chip">Clothing</span></div>
     <div class="results" id="res"></div>
   </div></div>`), { o: 0, s: .6, rx: 28, ry: -18, y: 140 });
-const phs = ["linear-gradient(140deg,#e6ebe1,#cfd9c7)", "linear-gradient(140deg,#efeadb,#ddd2b4)", "linear-gradient(140deg,#e3ece0,#b9cdb0)", "linear-gradient(140deg,#ece8e1,#d6cdbf)"];
+
 const resNode = win.node.querySelector("#res");
-const resCards = ["Wallets", "Wallets", "Bags", "Wallets"].map((c, i) => {
-  const n = el(`<div class="card" style="--ph:${phs[i]}"><div class="ph">${LEAF("#4f6e44")}</div><div class="meta"><div class="cat">${c}</div><div class="badge"><i></i>Brand-declared vegan</div><div class="lines"></div></div></div>`, resNode);
-  return n;
-});
+const resCards = ["rijac-beige-juno-sling-bag", "la-baggio-serafina-crossbody", "rijac-pink-ovia-laptop-tote"].map(sl => el(pcard(P(sl), 252), resNode));
 const WS = PORTRAIT ? 1 : 0.74;
-to(win, 6.15, 0, { o: 1 }); to(win, 6.15, .9, { s: WS, rx: 10, ry: -8, y: 40 }, E.out5);
+// zoom-through: the window starts huge and blurred "behind" the tile, then settles into place
+to(win, 5.9, 0, { o: 0, s: WS * 2.1, b: 22, rx: 0, ry: 0, y: 0 });
+to(win, 5.9, .35, { o: 1 }, E.out);
+to(win, 5.9, 1.15, { s: WS, b: 0, rx: 10, ry: -8, y: 40 }, E.out5);
 to(win, 7.05, 2.6, { rx: 4, ry: 4, y: 0, s: WS * 1.02 }, E.inout);
 cue(6.15, "swish", .8);
-const typed = "vegan wallet";
+const typed = "vegan bags";
 const TYPE0 = 7.6, TYPE_STEP = .065;
 for (let i = 0; i < typed.length; i++) if (typed[i] !== " ") cue(TYPE0 + i * TYPE_STEP, "key", .55);
 // cursor 2: to search box, click, type, press Search
@@ -269,7 +304,7 @@ hooks.push(t => {
   });
 });
 // zoom into the window → tunnel
-to(win, 9.95, .55, { s: 3.2, o: 0, b: 10 }, E.in); cue(9.9, "whoosh", 1);
+to(win, 9.85, .7, { s: 3.4, o: 0, b: 14 }, E.in); cue(9.85, "whoosh", 1);
 
 // ================================================================== SCENE 4: 3D tunnel of screens (10.3 – 14.0)
 const tun = el(`<div id="tunnel"></div>`);
@@ -277,7 +312,7 @@ const TD = PORTRAIT ? 1250 : 1100; // tunnel depth per panel
 const panW = PORTRAIT ? 1100 : 1200, panH = 820;
 const tunnelPanels = [];
 for (let k = 0; k < 3; k++) for (let side = 0; side < 4; side++) {
-  const cards = Array.from({ length: 6 }, (_, i) => `<div class="card" style="--ph:${phs[(i + side + k) % 4]}"><div class="ph">${LEAF("#4f6e44")}</div><div class="meta"><div class="cat">${["Bags","Shoes","Wallets","Beauty","Clothing","Belts"][(i + side*2 + k) % 6]}</div><div class="lines"></div></div></div>`).join("");
+  const cards = Array.from({ length: 8 }, (_, i) => pcard(PRODUCTS[(i * 3 + side * 5 + k * 7) % PRODUCTS.length], 232)).join("");
   const p = el(`<div class="panel" style="width:${panW}px;height:${panH}px">${cards}</div>`, tun);
   tunnelPanels.push({ p, side, k });
 }
@@ -291,12 +326,12 @@ const allIn = word("All in <span class='sage'>one place</span>", "ink", PORTRAIT
 to(allIn, 12.45, 0, { s: 1.35, b: 18, o: 0 }); to(allIn, 12.45, .5, { s: 1, b: 0, o: 1 }, E.out5); cue(12.45, "boom", .9);
 to(allIn, 13.45, .4, { s: 1.12, b: 22, o: 0 }, E.in);
 hooks.push(t => {
-  const on = t >= 10.25 && t < 14.2;
+  const on = t >= 10.2 && t < 14.2;
   tun.style.display = on ? "block" : "none"; if (!on) return;
   const p = (t - 10.25) / 3.9;
   const fly = 2600 * E.inout(Math.min(1, p)) + 380 * p;      // camera moves forward
   const spin = -18 + 34 * E.inout(Math.min(1, p));          // slow roll
-  const intro = Math.min(1, (t - 10.25) / .35);
+  const intro = E.smooth(Math.min(1, Math.max(0, (t - 10.2) / .55)));
   tun.style.transform = `translate(-50%,-50%) translateZ(${fly - 900}px) rotateZ(${spin}deg)`;
   tun.style.opacity = Math.min(intro, t > 13.7 ? Math.max(0, 1 - (t - 13.7) / .4) : 1);
   const half = PORTRAIT ? 760 : 620;
@@ -308,7 +343,7 @@ hooks.push(t => {
 });
 
 // ================================================================== SCENE 5: liquid swipe → counter → check + confetti (13.9 – 18.2)
-const blob = add(el(`<div class="abs" style="width:${W*1.4}px;height:${H*0.22}px;border-radius:${H*0.11}px;background:linear-gradient(90deg,#3e5836,#6b8a5e 50%,#a9c79a)"></div>`), { x: -W * 1.5, o: 1, s: 1 });
+const blob = add(el(`<div class="abs" style="width:${W*1.4}px;height:${H*0.22}px;border-radius:${H*0.11}px;background:linear-gradient(90deg,#065f46,#10b981 35%,#84cc16 70%,#f5b700)"></div>`), { x: -W * 1.5, o: 1, s: 1 });
 to(blob, 13.85, .5, { x: 0 }, E.out5); cue(13.8, "swoosh", 1);
 to(blob, 14.35, .5, { s: .55, o: 0 }, E.inout);
 const bar = add(el(`<div class="abs track"><div class="fill" id="fill"></div></div>`), { o: 0, y: 60 });
@@ -326,7 +361,7 @@ hooks.push(t => {
 for (let i = 0; i < 10; i++) cue(C0 + .1 + i * .17, "tick", .35);
 out(count, 16.55, .25); out(cntLabel, 16.55, .25);
 to(bar, 16.55, .35, { s: .2, o: 0 }, E.in);
-const chk = add(el(`<div class="abs check"><svg viewBox="0 0 24 24" fill="none" stroke="#4f6e44" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path id="tick" d="M5 12.5l4.5 4.5L19 7.5" stroke-dasharray="24" stroke-dashoffset="24"/></svg></div>`), { o: 0, s: .2, y: 40 });
+const chk = add(el(`<div class="abs check"><svg viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path id="tick" d="M5 12.5l4.5 4.5L19 7.5" stroke-dasharray="24" stroke-dashoffset="24"/></svg></div>`), { o: 0, s: .2, y: 40 });
 to(chk, 16.75, .05, { o: 1 }); to(chk, 16.75, .6, { s: 1 }, E.back); cue(16.75, "chime", 1);
 const done = word("Checked.", "sage", PORTRAIT ? 104 : 96, 0, -260);
 to(done, 16.8, 0, { o: 0, b: 14, y: -230 }); to(done, 16.8, .45, { o: 1, b: 0, y: -260 }, E.out5);
@@ -336,7 +371,7 @@ hooks.push(t => { const p = Math.max(0, Math.min(1, (t - 16.95) / .4)); chk.node
 // leaf confetti (seeded)
 let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 const confetti = Array.from({ length: 46 }, () => {
-  const c = ["#4f6e44", "#8fae7f", "#aebfa3", "#c49a3c", "#3e5836", "#cfe0c4"][Math.floor(rnd() * 6)];
+  const c = ["#10b981", "#84cc16", "#f5b700", "#14b8a6", "#34d399", "#facc15"][Math.floor(rnd() * 6)];
   const n = el(`<div class="leafbit" style="background:${c}"></div>`);
   return { n, a: rnd() * Math.PI * 2, v: 500 + rnd() * 900, spin: (rnd() - .5) * 1400, sc: .6 + rnd() * 1.2, delay: rnd() * .08 };
 });
@@ -356,25 +391,28 @@ out(chk, 18.05, .3, { s: .7 }); out(done, 18.05, .3); out(doneSub, 18.05, .3); c
 // ================================================================== SCENE 6: floating cards → pick one → button morphs to sparkle (18.3 – 23.0)
 const fl = [];
 const flPos = PORTRAIT
-  ? [[-300, -620, -14], [290, -560, 12], [-330, 560, 10], [300, 620, -12], [-360, 0, -6], [360, -20, 8]]
+  ? [[-300, -620, -14], [290, -560, 12], [-330, 560, 10], [300, 620, -12], [-400, -40, -6], [400, 40, 8]]
   : [[-380, -400, -14], [380, -380, 12], [-400, 380, 10], [390, 400, -12], [-440, 0, -6], [450, 0, 8]];
-const flCats = ["Bags", "Footwear", "Wallets", "Skincare", "Clothing", "Belts"];
+const flSlugs = ["rijac-beige-juno-sling-bag", "ethik-bridge-white-lace-up-sneakers", "ambriona-dark-chocolate-strawberries-coconut-sugar", "la-baggio-merlon-mens-wallet", "hello-tempayy-peri-peri-tempeh-cubes", "ethik-xfactr-camel-tan-loafers"];
 flPos.forEach(([x, y, r], i) => {
-  const n = el(`<div class="abs card" style="width:${PORTRAIT ? 330 : 300}px;--ph:${phs[i % 4]}"><div class="ph">${LEAF("#4f6e44")}</div><div class="meta"><div class="cat">${flCats[i]}</div><div class="badge"><i></i>${i === 1 ? "Certified vegan" : "Brand-declared vegan"}</div></div></div>`);
+  const n = el(`<div class="abs">${pcard(P(flSlugs[i]), PORTRAIT ? 300 : 250, "white")}</div>`);
   const it = add(n, { x: x * 1.8, y: y * 1.8, r: r * 3, ry: 40, o: 0, s: .8 });
   to(it, 18.3 + i * .06, .05, { o: 1 }); to(it, 18.3 + i * .06, .9, { x, y, r, ry: 0, s: 1 }, E.out5);
   to(it, 19.2, 1.6, { y: y + (i % 2 ? -26 : 26), r: r * .6 }, E.inout);
   fl.push(it);
 });
 cue(18.3, "swish", .9);
+// soft white halo so the line reads over the cards
+const cmpBg = add(el(`<div class="abs" style="width:${W * 1.1}px;height:${PORTRAIT ? 360 : 300}px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,.96),rgba(255,255,255,.75) 55%,rgba(255,255,255,0))"></div>`), { o: 0 });
+to(cmpBg, 18.55, .4, { o: 1 }, E.out); to(cmpBg, 20.5, .3, { o: 0 }, E.smooth);
 const cmp = word("Compare <span class='sage'>in one place</span>", "ink", PORTRAIT ? 88 : 80, 0, 0);
 to(cmp, 18.6, 0, { o: 0, b: 16, s: 1.1 }); to(cmp, 18.6, .45, { o: 1, b: 0, s: 1 }, E.out5); cue(18.6, "pop");
 out(cmp, 20.55, .25);
 // cards fly out except the chosen one, which comes to centre
 fl.forEach((it, i) => { if (i !== 0) to(it, 20.6, .45, { x: it.base.x, o: 0, s: .7, b: 8 }, E.in); });
-to(fl[0], 20.6, .6, { x: 0, y: -90, r: 0, s: 1.55 }, E.inout); cue(20.6, "whoosh", .7);
+to(fl[0], 20.6, .6, { x: 0, y: PORTRAIT ? -150 : -120, r: 0, s: PORTRAIT ? 1.6 : 1.4 }, E.inout); cue(20.6, "whoosh", .7);
 const cur3 = add(el(`<div class="abs" id="cursor">${CURSOR}</div>`), { x: 420, y: 760, o: 0 });
-const btnY = PORTRAIT ? 470 : 380;
+const btnY = PORTRAIT ? 560 : 470;
 const btn = add(el(`<div class="abs btn" id="btn">Buy from the brand <span>→</span></div>`), { o: 0, y: btnY + 40 });
 to(btn, 21.15, .45, { o: 1, y: btnY }, E.out5); cue(21.15, "pop");
 to(cur3, 21.3, .1, { o: 1 }); to(cur3, 21.3, .55, { x: 90, y: btnY + 30 }, E.inout);
@@ -400,19 +438,62 @@ to(star, 23.3, .0, { s: .14, x: trioX[0], y: -48, r: 0 });
 to(star, 23.8, .3, { x: trioX[1], y: -48 }, E.inout);
 to(star, 24.3, .3, { x: trioX[2], y: -48 }, E.inout);
 to(star, 25.05, .3, { o: 0, s: .05 }, E.in);
-trioIt.forEach(it => out(it, 25.15, .3));
-cue(24.95, "riser", 1);
+trioIt.forEach(it => to(it, 25.0, .4, { o: 0, b: 16, s: 1.15 }, E.smooth));
 
-// ================================================================== SCENE 8: logo reveal (25.5 – 30)
-const live = add(el(`<div class="abs pill">Now live</div>`), { o: 0, y: PORTRAIT ? -230 : -200 });
-const logo = add(el(`<img class="abs" src="logo.png" style="width:${PORTRAIT ? 620 : 560}px">`), { o: 0, s: 1.25, b: 24 });
-to(logo, 25.5, .8, { o: 1, s: 1, b: 0 }, E.out5); cue(25.5, "boom", 1);
-to(live, 26.1, 0, { o: 0, b: 10, y: PORTRAIT ? -200 : -170 }); to(live, 26.1, .45, { o: 1, b: 0, y: PORTRAIT ? -230 : -200 }, E.out5); cue(26.1, "pop", .7);
-const url = add(el(`<div class="abs url2">veganduniya.com</div>`), { o: 0, y: PORTRAIT ? 230 : 210 });
-to(url, 26.4, 0, { o: 0, b: 10, y: PORTRAIT ? 260 : 240 }); to(url, 26.4, .45, { o: 1, b: 0, y: PORTRAIT ? 230 : 210 }, E.out5);
-const tag = word("Vegan products from Indian brands", "ink", PORTRAIT ? 40 : 36, 0, PORTRAIT ? 310 : 285);
-to(tag, 26.7, 0, { o: 0, b: 8 }); to(tag, 26.7, .45, { o: .75, b: 0 }, E.out5);
-to(logo, 26.3, 3.4, { s: 1.04 }, E.linear);
+// ================================================================== SCENE 8: logo build — globe spins in, leaf orbits and locks into it (25.2 – 30)
+const LW = PORTRAIT ? 660 : 600;                       // full logo width
+const icon = LW * 292 / 720, textW = LW * 425 / 720, textH = LW * 292 / 720;
+const iconX = -LW / 2 + icon / 2, textX = -LW / 2 + LW * (295 + 212.5) / 720;
+const halo = add(el(`<div class="abs" style="width:${icon * 2.2}px;height:${icon * 2.2}px;border-radius:50%;background:radial-gradient(circle,rgba(190,242,100,.55),rgba(16,185,129,.22) 42%,rgba(16,185,129,0) 70%)"></div>`), { o: 0, s: .4 });
+const globe = add(el(`<img class="abs" src="logo-globe.png" style="width:${icon}px">`), { o: 0, s: .2, r: -120 });
+const leafEl = el(`<img class="abs" src="logo-leaf.png" style="width:${icon}px">`);
+const ring = add(el(`<div class="abs" style="width:${icon}px;height:${icon}px;border-radius:50%;border:7px solid #84cc16;box-shadow:0 0 40px #bef264"></div>`), { o: 0 });
+const ltext = el(`<div class="abs" style="width:${textW}px;height:${textH}px"><img src="logo-text.png" style="width:${textW}px;display:block"></div>`);
+const ltextIt = add(ltext, { x: textX + 50, o: 0 });
+to(globe, 25.2, .08, { o: 1 }); to(globe, 25.2, .75, { s: 1 }, E.back); to(globe, 25.2, 1.0, { r: 0 }, E.out5);
+to(halo, 25.2, 1.1, { o: 1, s: 1 }, E.out5);
+cue(25.2, "swoosh", .9); cue(25.3, "longriser", 1);
+const L0 = 25.3, L1 = 26.5;                            // leaf flight
+hooks.push(t => {
+  const g = propsAt(globe, t);
+  if (t < L0) { leafEl.style.visibility = "hidden"; return; }
+  leafEl.style.visibility = "visible";
+  const p = Math.min(1, (t - L0) / (L1 - L0)), e = E.smooth(p);
+  const rad = icon * 1.5 * (1 - e) ** 1.2, ang = -Math.PI * .5 + Math.PI * 2 * 1.25 * e;
+  const x = g.x + Math.cos(ang) * rad, y = g.y + Math.sin(ang) * rad * .75;
+  const sc = (1 + .9 * (1 - e)) * g.s, rot = 540 * (1 - e);
+  leafEl.style.transform = `translate(-50%,-50%) translate(${x}px,${y}px) rotate(${rot}deg) scale(${sc})`;
+  leafEl.style.opacity = Math.min(1, (t - L0) / .2);
+  leafEl.style.filter = p < 1 ? `blur(${(1 - e) * 3}px) drop-shadow(0 18px 24px rgba(6,78,59,.35))` : "none";
+});
+// lock-in: flash ring, pulse, sparkles
+cue(L1, "impact", 1); cue(L1 + .02, "shimmer", .8);
+to(globe, L1, .1, { s: 1.1 }, E.out); to(globe, L1 + .1, .4, { s: 1 }, E.out5);
+to(ring, L1, 0, { o: 1, s: 1 }); to(ring, L1, .7, { o: 0, s: 2.1 }, E.out);
+let seed2 = 3; const rnd2 = () => (seed2 = (seed2 * 16807) % 2147483647) / 2147483647;
+const sparks = Array.from({ length: 18 }, () => ({ n: el(`<div class="abs" style="width:46px;height:46px">${STAR}</div>`), a: rnd2() * Math.PI * 2, v: icon * (.8 + rnd2() * .9), sc: .25 + rnd2() * .45 }));
+hooks.push(t => {
+  const g = propsAt(globe, t), d = t - L1;
+  for (const k of sparks) {
+    if (d < 0 || d > .9) { k.n.style.visibility = "hidden"; continue; }
+    const e = E.out5(d / .9);
+    k.n.style.visibility = "visible";
+    k.n.style.transform = `translate(-50%,-50%) translate(${g.x + Math.cos(k.a) * k.v * e}px,${g.y + Math.sin(k.a) * k.v * e}px) rotate(${d * 300}deg) scale(${k.sc * (1 - e * .7)})`;
+    k.n.style.opacity = 1 - e;
+  }
+});
+// icon slides left, wordmark wipes in
+const SL = 27.0;
+to(globe, SL, .7, { x: iconX }, E.smooth); to(halo, SL, .7, { x: iconX }, E.smooth);
+to(ltextIt, SL + .1, .05, { o: 1 }); to(ltextIt, SL + .1, .75, { x: textX }, E.out5);
+cue(SL, "swish", .7);
+hooks.push(t => { const p = E.out5(Math.max(0, Math.min(1, (t - SL - .1) / .75))); ltext.style.clipPath = `inset(0 ${(1 - p) * 100}% 0 0)`; });
+const live = add(el(`<div class="abs pill">Now live</div>`), { o: 0, y: -textH / 2 - 110 });
+to(live, 27.55, 0, { o: 0, b: 10, y: -textH / 2 - 80, s: .9 }); to(live, 27.55, .5, { o: 1, b: 0, y: -textH / 2 - 110, s: 1 }, E.back); cue(27.55, "pop", .8);
+const url = add(el(`<div class="abs url2">veganduniya.com</div>`), { o: 0, y: textH / 2 + 90 });
+to(url, 27.8, 0, { o: 0, b: 10, y: textH / 2 + 120 }); to(url, 27.8, .5, { o: 1, b: 0, y: textH / 2 + 90 }, E.out5);
+const tag = word("Vegan products from Indian brands", "ink", PORTRAIT ? 38 : 34, 0, textH / 2 + 165);
+to(tag, 28.05, 0, { o: 0, b: 8 }); to(tag, 28.05, .5, { o: .75, b: 0 }, E.out5);
 
 window.DURATION = 30;
 window.SFX = SFX.sort((a, b) => a.at - b.at);

@@ -37,7 +37,7 @@ You are the Motion Designer and Caption Writer for Vegan Duniya (https://vegandu
 `scripts/motion/launch/` holds a separate, hand-animated launch film in a premium SaaS-launch style (kinetic type, glass icon, zoom-through into a website mockup, 3D screen tunnel, counter, floating cards, morphing button, logo reveal), with a synthesised music bed and effects timed to the frames.
 - Render: `node scripts/motion/launch/render-launch.mjs --format both` (about 3 minutes). Output: `out/motion/launch-film/`.
 - Change words or timing in `launch.html` (every scene is a timed block). The soundtrack follows the cue list automatically.
-- Its UI is drawn from our own words: no brand photos, no brand or product names. Keep it that way. The "49" count comes from Supabase on 9 Dec 2026: re-check it before re-using.
+- **Exception to rule 2, asked for by the owner on 9 Dec 2026:** the launch film shows real product cards (photo, brand, name, price) for 11 products from the brands we have emailed (`products.json`). The photos are downloaded at render time by `prep-images.py` into `out/` and are never committed. The brands have NOT yet given photo permission. Before any post that uses this film, remind the owner of the copyright risk and suggest waiting for the brands' written yes. If a brand says no or asks to be removed, drop its products from `products.json` and re-render. Every card says "Vegan · Brand-declared", because no product is certified; never show a "certified" badge. Prices are the site's prices on 9 Dec 2026: re-check them before re-using. The "49" count comes from Supabase on 9 Dec 2026: re-check it before re-using.
 
 ## Ideas that fit our rules
 - "What is Vegan Duniya" intro (already in `specs/intro.json`).

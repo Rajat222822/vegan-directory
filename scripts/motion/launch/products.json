@@ -1,0 +1,16 @@
+{
+  "_note": "Real products from Supabase (9 Dec 2026). Only brands already emailed (outreach_status = contacted). Prices are price_inr, shown rounded like the website. Photos belong to the brands: hotlinked, permission not yet given. Re-check before posting.",
+  "products": [
+    { "slug": "rijac-beige-juno-sling-bag", "brand": "Rijac", "name": "Beige Juno Sling Bag", "price": 1123.75, "url": "https://cdn.shopify.com/s/files/1/0603/8611/5813/files/FQSY9926.jpg?v=1774608410" },
+    { "slug": "ethik-bridge-white-lace-up-sneakers", "brand": "Ethik", "name": "Bridge White Lace-Up Sneakers", "price": 1364.65, "url": "https://cdn.shopify.com/s/files/1/0563/1423/2875/files/Bridge_White_f127.png?v=1784114370" },
+    { "slug": "la-baggio-serafina-crossbody", "brand": "La Baggio", "name": "Serafina Crossbody", "price": 3998.75, "url": "https://cdn.shopify.com/s/files/1/0754/1918/9497/files/Vegan-leather-crossbody-bag.png?v=1780646382" },
+    { "slug": "ambriona-dark-chocolate-strawberries-coconut-sugar", "brand": "Ambriona", "name": "70% Dark Chocolate with Strawberries", "price": 251, "url": "https://cdn.shopify.com/s/files/1/0066/2713/1490/files/70strawberry_shopify_1.jpg?v=1782478953" },
+    { "slug": "rijac-pink-ovia-laptop-tote", "brand": "Rijac", "name": "Pink Ovia Laptop Tote", "price": 1873.75, "url": "https://cdn.shopify.com/s/files/1/0603/8611/5813/files/DSC_9264.jpg?v=1787163951" },
+    { "slug": "ethik-xfactr-camel-tan-loafers", "brand": "Ethik", "name": "XFactr Camel Tan Loafers", "price": 2880.33, "url": "https://cdn.shopify.com/s/files/1/0563/1423/2875/files/New_Ecomm_images_13_eda34eb0-7e26-4764-a36d-e88430f06713.png?v=1793268014" },
+    { "slug": "la-baggio-merlon-mens-wallet", "brand": "La Baggio", "name": "Merlon Men's Wallet", "price": 1748.75, "url": "https://cdn.shopify.com/s/files/1/0754/1918/9497/files/The_Merlonn_Mens_Wallet-_Front.webp?v=1780484752" },
+    { "slug": "hello-tempayy-peri-peri-tempeh-cubes", "brand": "Hello Tempayy", "name": "Spicy Peri Peri Tempeh Cubes", "price": 160, "url": "https://cdn.shopify.com/s/files/1/0516/4941/3313/files/Copy_of_Artboard_4.png?v=1756102642" },
+    { "slug": "ethik-elite-reversible-belt-plus-size", "brand": "Ethik", "name": "Elite Reversible Belt", "price": 1299.35, "url": "https://cdn.shopify.com/s/files/1/0563/1423/2875/files/Elite_black_and_brown.png?v=1780383052" },
+    { "slug": "ambriona-hazelnut-butter", "brand": "Ambriona", "name": "Hazelnut Butter", "price": 925, "url": "https://cdn.shopify.com/s/files/1/0066/2713/1490/files/6_c374b494-daa9-4f60-99ca-e7f7832d451e.png?v=1723289539" },
+    { "slug": "rijac-black-iva-2-zipper-wallet", "brand": "Rijac", "name": "Black Iva 2-Zipper Wallet", "price": 748.75, "url": "https://cdn.shopify.com/s/files/1/0603/8611/5813/files/FQSY9768.jpg?v=1792002118" }
+  ]
+}
