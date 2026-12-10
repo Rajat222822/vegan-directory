@@ -1,0 +1,10 @@
+{
+  "brand": "Protein Pantry",
+  "slug": "protein-pantry",
+  "photos": "none",
+  "questions": ["Is the Southern Ghee Roast Chaap vegan? We left it off for now because of \"ghee\" in the name."],
+  "products": [
+    { "name": "Spicy Mexican Cutlet", "slug": "protein-pantry-spicy-mexican-cutlet" },
+    { "name": "Tandoori Chaap", "slug": "protein-pantry-tandoori-chaap" }
+  ]
+}

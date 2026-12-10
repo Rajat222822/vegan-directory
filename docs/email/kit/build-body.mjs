@@ -1,0 +1,18 @@
+// Usage: node docs/email/kit/build-body.mjs docs/email/kit/example-brand.json
+// Prints JSON {subject, body, htmlBody} ready for Gmail create_draft.
+// The banner must be sent as INLINE ATTACHMENT index 0 (src="cid:att0").
+import fs from 'fs';
+const c = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
+const U = 'https://veganduniya.com';
+const page = `${U}/brand/${c.slug}`;
+const qs = [...(c.questions || []), 'Corrections (price, name)', 'A vegan certificate, for a stronger badge', 'More vegan products to add'];
+const photo = c.photos === 'hotlink'
+  ? 'We are showing photos from your website. Reply "yes" if that is fine, or send ones you prefer.'
+  : 'We are not using your photos yet; a neutral placeholder is shown. Reply "yes" or send images you are happy for us to use.';
+const li = (p) => `<li><a href="${U}/p/${p.slug}" style="color:#1f5d3a">${p.name}</a></li>`;
+const list = c.products?.length
+  ? `<ul style="margin:0;padding-left:20px;font-size:15px;line-height:1.8">${c.products.map(li).join('')}</ul>`
+  : `<p style="margin:0;font-size:15px">All products are on <a href="${page}" style="color:#1f5d3a">your brand page</a>.</p>`;
+const htmlBody = `<div style="margin:0;padding:0;background:#f4f1ea"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#f4f1ea"><tr><td align="center"><table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;background:#ffffff;font-family:Arial,Helvetica,sans-serif;color:#1f2a24"><tr><td bgcolor="#f4f1ea" style="padding:0;line-height:0"><a href="${page}"><img src="cid:att0" width="600" style="display:block;border:0;width:100%;max-width:600px;height:auto" alt="Congratulations, ${c.brand}! Your products are now featured on Vegan Duniya. See your listing"></a></td></tr><tr><td style="padding:28px 32px 8px"><h2 style="margin:0 0 12px;font-size:18px;color:#1f5d3a">Listed products</h2>${list}</td></tr><tr><td style="padding:16px 32px"><div style="background:#f1f6f2;border:1px solid #d5e4d9;border-radius:10px;padding:16px 18px;font-size:15px;line-height:1.6"><strong style="color:#1f5d3a">Help us get it right.</strong> Just reply with any of these:<ul style="margin:8px 0 0;padding-left:20px">${qs.map((q) => `<li>${q}</li>`).join('')}</ul></div></td></tr><tr><td style="padding:0 32px 8px;font-size:14px;line-height:1.6;color:#46524b"><p style="margin:0 0 12px">${photo}</p><p style="margin:0 0 12px">Prefer not to be listed? Reply <strong>"remove"</strong> and we'll take it down within 48 hours.</p></td></tr><tr><td style="padding:8px 32px 24px;font-size:15px;line-height:1.6">Thanks for making vegan easier in India,<br><strong>Team Vegan Duniya</strong></td></tr><tr><td bgcolor="#f1f6f2" style="padding:14px 32px;font-size:12px;color:#5b6a62;text-align:center"><a href="${U}" style="color:#1f5d3a">veganduniya.com</a> · hello.veganduniya@gmail.com</td></tr></table></td></tr></table></div>`;
+const body = `Congratulations, ${c.brand}! Your products are now featured on Vegan Duniya.\n\nListed products\n${c.products?.length ? c.products.map((p) => `- ${p.name}: ${U}/p/${p.slug}`).join('\n') : `All products: ${page}`}\n\nYour listing: ${page}\n\nHelp us get it right. Just reply with any of these:\n${qs.map((q) => `- ${q}`).join('\n')}\n\n${photo}\n\nPrefer not to be listed? Reply "remove" and we'll take it down within 48 hours.\n\nThanks for making vegan easier in India,\nTeam Vegan Duniya\nveganduniya.com · hello.veganduniya@gmail.com`;
+console.log(JSON.stringify({ subject: `${c.brand} is now listed on Vegan Duniya 🌱`, body, htmlBody }, null, 2));
