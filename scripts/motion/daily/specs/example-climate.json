@@ -1,0 +1,14 @@
+{
+  "slug": "example-climate",
+  "kicker": "Vegan fact",
+  "cta": "Find vegan products from Indian brands",
+  "caption": "One number worth knowing: the UN's Food and Agriculture Organization estimated that livestock account for about 14.5% of human-caused greenhouse gas emissions. Full story and sources on our blog. Link in bio.",
+  "hashtags": ["veganindia", "vegan", "climate", "plantbased", "madeinindia"],
+  "sources": ["FAO (2013). Tackling climate change through livestock. https://www.fao.org/3/i3437e/i3437e.pdf", "Blog: src/content/blogs.ts (owner review of figures still pending)"],
+  "beats": [
+    { "type": "hook", "text": "What does your *plate* do to the climate?", "seconds": 3.0 },
+    { "type": "stat", "number": 14.5, "suffix": "%", "max": 100, "label": "of human-caused emissions come from *livestock*", "source": "FAO (2013)", "seconds": 4.0 },
+    { "type": "point", "icon": "leaf", "headline": "Plant-based choices can *change* that", "sub": "Food, fashion, beauty: start with one swap.", "seconds": 3.4 },
+    { "type": "list", "headline": "Easy *swaps*", "items": ["Dal, rajma, chana", "Vegan wallets and bags", "Cruelty-free beauty"], "seconds": 4.2 }
+  ]
+}
