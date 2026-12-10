@@ -126,9 +126,9 @@ export async function CategoryView({
         </nav>
       )}
 
-      <div className="mt-8 grid gap-6 lg:grid-cols-[15rem_1fr] lg:gap-10">
+      <div className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-10">
         <FilterPanel facets={facets} active={active} basePath={path} sort={sort} />
-        <section aria-labelledby="results-heading">
+        <section aria-labelledby="results-heading" className="min-w-0">
           <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
             <h2 id="results-heading" className="text-sm text-ink-muted" aria-live="polite">
               {shown.length} {shown.length === 1 ? "product" : "products"}
