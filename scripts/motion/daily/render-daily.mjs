@@ -30,6 +30,7 @@ for (const f of formats) {
   const work = fs.mkdtempSync(path.join(outDir, `.work-${f}-`));
   fs.copyFileSync(path.join(here, "daily.html"), path.join(work, "index.html"));
   fs.copyFileSync(path.join(root, "public/logo.png"), path.join(work, "logo.png"));
+  fs.copyFileSync(path.join(root, "src/app/icon.png"), path.join(work, "logo-mark.png")); // the real Vegan Duniya logo mark (globe + leaf)
   for (const a of fs.readdirSync(launchAssets)) fs.copyFileSync(path.join(launchAssets, a), path.join(work, a));
   fs.writeFileSync(path.join(work, "spec.js"), `window.SPEC = ${JSON.stringify(spec)};`);
   const page = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 1 });
