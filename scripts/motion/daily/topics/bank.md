@@ -20,3 +20,6 @@ Each topic = one slug. Facts only from the site's content files or a source you 
 17. myth-protein — "Where do you get protein?" Only with a source you read (e.g. dietetic association position) or skip.
 18. six-reasons — six reasons people go vegan (blog six reasons; one per beat).
 Add new topics at the bottom in the same format.
+
+## Look (added 10 Dec)
+Seven themes, one per weekday: Mon forest, Tue midnight, Wed brutalist, Thu ocean, Fri berry, Sat earth, Sun sunrise. Set `"theme"` in the spec. See `.claude/agents/daily-reel.md`.
