@@ -479,7 +479,7 @@ BEATS.forEach((b, idx) => {
     to(star, t0 + .5, .6, { o: 1, s: 1, r: 20 }, E.back); to(star, t0 + .5, D, { r: 120 }, E.linear); out(star, t1, .25);
   }
   if (b.type === "point") {
-    const tile2 = add(el(`<div class="abs tile" style="--tile:${(PORTRAIT ? 200 : 170)}px">${ICONS[b.icon] || ICONS.leaf}</div>`), { y: PORTRAIT ? -470 : -380, o: 0, s: 0 });
+    const tile2 = add(el(`<div class="abs tile" style="--tile:${(PORTRAIT ? 200 : 170)}px;--tile-bg:#fff;--tile-r:.5"><img src="logo-mark.png" style="width:88%;height:88%;object-fit:contain;position:relative"></div>`), { y: PORTRAIT ? -470 : -380, o: 0, s: 0 });
     to(tile2, t0, 0, { o: 1, r: -25 }); to(tile2, t0 + .05, .6, { s: 1, r: 0 }, E.back); cue(t0 + .05, "pop", .9);
     to(tile2, t1 - .2, .3, { s: .2, o: 0 }, E.in);
     textBlock(b.headline, (PORTRAIT ? 100 : 88), PORTRAIT ? -40 : -30, t0 + .35, { end: t1, step: .1 });
