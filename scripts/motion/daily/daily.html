@@ -181,6 +181,15 @@ const THEMES = {
     tileBg:"linear-gradient(150deg,#fef3c7 0%,#fbbf24 35%,#f97316 70%,#c2410c 100%)", tileR:.24, tileSh:"0 40px 90px -20px rgba(234,88,12,.55), inset 0 2px 0 rgba(255,255,255,.7)", check:"linear-gradient(140deg,#fbbf24,#f97316 60%,#c2410c)",
     track:"rgba(249,115,22,.14)", fill:"linear-gradient(90deg,#dc2626,#f97316 50%,#eab308)", barR:"32px", barBd:"0", ringCol:"#f97316", ringTrack:"rgba(249,115,22,.16)",
     hw:600, motion:"pop", stat:"bar", row:"scale", bgKind:"rays", outroBg:null, font:'"Inter Display","Inter",system-ui,sans-serif' },
+  // Showreel (special): fast scenes on solid colour blocks, perspective-warped bold type, mono corner labels,
+  // selection-handle + cursor gag. Inspired by the look of motion-design showreels; own colours, own layout.
+  showreel: { reel:true, select:true, dark:false, bg:"#fafafa", ink:"#111111", mute:"#555555", acc:"#6d28d9", acc2:"#111111",
+    gradT:"linear-gradient(100deg,#6d28d9,#6d28d9)", glows:["#fff","#fff","#fff","#fff"], glowO:0,
+    card:"#ffffff", cardBd:"4px solid #111", cardSh:"8px 8px 0 #111", cardR:20,
+    pillBg:"#b6f23a", pillInk:"#111", pillSh:"none", pillBd:"3px solid #111", pillR:"10px",
+    tileBg:"#fde047", tileR:.2, tileSh:"8px 8px 0 #111", tileBd:"5px solid #111", check:"#b6f23a",
+    track:"#fff", fill:"#111", fillSh:"none", barR:"10px", barBd:"4px solid #111", ringCol:"#111", ringTrack:"#ddd",
+    hw:800, cw:800, motion:"warp", stat:"bar", row:"flip", bgKind:"none", outroBg:"#fafafa", font:'"Inter Display","Inter",system-ui,sans-serif' },
 };
 const THEME = Object.assign({}, THEMES[SPEC_THEME_NAME()] || THEMES.forest);
 if (SPEC_OVERRIDE("motion")) THEME.motion = SPEC_OVERRIDE("motion");
@@ -288,7 +297,7 @@ hooks.push(t => {
 });
 
 // ------------------------------------------------------------------ motion graphics: floating shapes + scene transitions (vary by theme)
-const DECO = { forest: "leaves", midnight: "plus", brutalist: "boxes", ocean: "bubbles", berry: "orbs", earth: "leaves", sunrise: "confetti" }[SPEC.theme || "forest"];
+const DECO = { forest: "leaves", midnight: "plus", brutalist: "boxes", ocean: "bubbles", berry: "orbs", earth: "leaves", sunrise: "confetti", showreel: "none" }[SPEC.theme || "forest"];
 {
   let sd = 11; const rn = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
   const col = THEME.acc;
@@ -300,7 +309,7 @@ const DECO = { forest: "leaves", midnight: "plus", brutalist: "boxes", ocean: "b
     orbs: () => `<div style="width:100%;height:100%;border-radius:50%;background:${rn() > .5 ? "#e879f9" : "#fb7185"};filter:blur(2px)"></div>`,
     confetti: () => `<div style="width:100%;height:42%;margin-top:30%;border-radius:4px;background:${["#f97316", "#eab308", "#dc2626"][Math.floor(rn() * 3)]}"></div>`,
   }[DECO];
-  const N = 12, ds = [];
+  const N = DECO === "none" ? 0 : 12, ds = [];
   for (let i = 0; i < N; i++) {
     const size = (DECO === "plus" ? 70 : 40 + rn() * 70) * FS;
     const n = el(`<div style="position:absolute;left:0;top:0;width:${size}px;height:${size}px;opacity:${DECO === "boxes" ? .5 : .28};pointer-events:none">${shape()}</div>`);
@@ -319,6 +328,7 @@ const TRANS = {
   berry: ["flash", "#ffffff"],
   earth: ["wipeUp", "#2b2118"],
   sunrise: ["slatsH", "linear-gradient(100deg,#dc2626,#f97316 60%,#eab308)"],
+  showreel: ["none", "#111"],
 }[SPEC.theme || "forest"];
 const TRTYPE = SPEC.transition || TRANS[0], TRCOL = TRANS[1];
 const trWrap = el(`<div style="position:absolute;inset:0;pointer-events:none;z-index:50;visibility:hidden"></div>`);
@@ -332,6 +342,7 @@ if (TRTYPE === "slats" || TRTYPE === "slatsH") {
   trBars.push(el(`<div style="position:absolute;inset:0;background:${TRCOL}"></div>`, trWrap));
 }
 function drawTransition(t) {
+  if (TRTYPE === "none") { trWrap.style.visibility = "hidden"; return; }
   let u = null;
   for (const tb of SCENE_AT.slice(1)) { const v = (t - (tb - .32)) / .64; if (v >= 0 && v <= 1) { u = v; break; } }
   if (u === null) { trWrap.style.visibility = "hidden"; return; }
@@ -382,9 +393,12 @@ const rich = s => esc(s).replace(/\*(.+?)\*/g, '<em class="sage" style="font-sty
 const BEATS = SPEC.beats;
 let T = 0.2; const SCENE_AT = [];
 
+// per-scene colours (only the showreel theme changes these; other themes keep the CSS variables)
+const CUR = { ink: "var(--ink)", mute: "var(--mute)", acc: null };
 // text block whose words blur/rise in one by one (pure function of time via hooks)
 function textBlock(html, size, y, t0, o = {}) {
-  const wrap = add(el(`<div class="abs" style="width:${W * (o.w || .86)}px;text-align:center;font-size:${size * FS}px;font-weight:${o.weight || THEME.hw};letter-spacing:-.035em;line-height:${o.lh || 1.08};color:${o.color || "var(--ink)"}"></div>`), { y, o: 1 });
+  const wrap = add(el(`<div class="abs" style="width:${W * (o.w || .86)}px;text-align:center;font-size:${size * FS}px;font-weight:${o.weight || THEME.hw};letter-spacing:-.035em;line-height:${o.lh || 1.08};color:${o.color || CUR.ink}"></div>`), { y, o: 1 });
+  if (CUR.acc) wrap.node.style.setProperty("--grad-t", CUR.acc);
   const spans = [];
   let hi = false;
   String(html).trim().split(/\s+/).forEach((tok, i, arr) => {
@@ -411,6 +425,7 @@ function textBlock(html, size, y, t0, o = {}) {
       else if (M === "drop") { op = Math.max(0, Math.min(1, p * 4) - qe); tr = `translateY(${(1 - eb) * -260 + qe * 240}px) rotate(${(1 - e) * -9 + qe * 6}deg)`; }
       else if (M === "flip") { fl = `blur(${(1 - e) * 6}px)`; tr = `perspective(900px) rotateX(${(1 - e) * -95 + qe * 95}deg)`; s.style.transformOrigin = "50% 100%"; }
       else if (M === "zoom") { fl = `blur(${(1 - e) * 20 + qe * 14}px)`; tr = `scale(${1.9 - .9 * e + qe * .5})`; }
+      else if (M === "warp") { op = Math.max(0, Math.min(1, p * 6) - qe); const sg = i % 2 ? 1 : -1; fl = `blur(${(1 - e) * 4}px)`; tr = `perspective(800px) rotateY(${(1 - e) * 70 * sg + qe * -50 * sg}deg) rotateX(${(1 - e) * 35 + qe * -30}deg) translateY(${(1 - e) * 70 - qe * 90}px) scale(${1.3 - .3 * eb + qe * .2})`; }
       else if (M === "slam") { op = (t >= a ? 1 : 0) * (1 - qe); const pp = Math.max(0, Math.min(1, (t - a) / .22)); tr = `translateY(${(1 - E.out(pp)) * -90}px) scale(${1 + .22 * (1 - E.out(pp))}) rotate(${(1 - E.out(pp)) * -4}deg)`; }
       s.style.opacity = op; s.style.filter = fl || "none"; s.style.transform = tr;
     });
@@ -427,6 +442,33 @@ BEATS.forEach((b, idx) => {
   const D = b.seconds || 3, t0 = T, t1 = T + D - .36; // scene exits finish under the transition cover
   SCENE_AT.push(t0);
   if (idx > 0) cue(t0, idx % 2 ? "whip" : "swish", .8);
+  if (THEME.reel) { // solid colour block per scene, wiped in from a rotating direction + mono corner labels
+    const PALS = {
+      hook: { bg: "#b6f23a", ink: "#111", mute: "#2f3a14", acc: "linear-gradient(100deg,#6d28d9,#6d28d9)", grid: 1 },
+      list: { bg: "#fafafa", ink: "#111", mute: "#555", acc: "linear-gradient(100deg,#6d28d9,#6d28d9)", grid: 1 },
+      stat: { bg: "#6d28d9", ink: "#fff", mute: "#e5d9ff", acc: "linear-gradient(100deg,#fde047,#fde047)" },
+      point: [{ bg: "#111111", ink: "#fafafa", mute: "#bdbdbd", acc: "linear-gradient(100deg,#b6f23a,#b6f23a)" }, { bg: "#6d28d9", ink: "#fff", mute: "#e5d9ff", acc: "linear-gradient(100deg,#fde047,#fde047)" }],
+    };
+    const pointN = BEATS.slice(0, idx).filter(x => x.type === "point").length;
+    const pal = b.type === "point" ? PALS.point[pointN % 2] : (PALS[b.type] || PALS.list);
+    CUR.ink = pal.ink; CUR.mute = pal.mute; CUR.acc = pal.acc;
+    const dirs = ["inset(0 100% 0 0)", "inset(100% 0 0 0)", "inset(0 0 0 100%)", "inset(0 0 100% 0)"];
+    const bgd = el(`<div style="position:absolute;inset:0;background:${pal.bg};${pal.grid ? "background-image:linear-gradient(rgba(0,0,0,.07) 2px,transparent 2px),linear-gradient(90deg,rgba(0,0,0,.07) 2px,transparent 2px);background-size:120px 120px;" : ""}"></div>`);
+    const w0 = t0 - .32, w1 = t0 + .04, d0 = idx % 4;
+    hooks.push(t => {
+      if (idx === 0) { bgd.style.clipPath = "none"; return; }
+      const p = E.out5(Math.max(0, Math.min(1, (t - w0) / (w1 - w0))));
+      const k = (1 - p) * 100;
+      bgd.style.clipPath = d0 === 0 ? `inset(0 ${k}% 0 0)` : d0 === 1 ? `inset(${k}% 0 0 0)` : d0 === 2 ? `inset(0 0 0 ${k}%)` : `inset(0 0 ${k}% 0)`;
+    });
+    const MONO = 'ui-monospace,"DejaVu Sans Mono",Menlo,monospace';
+    const lab = (txt, pos) => { const n = el(`<div style="position:absolute;${pos};font:600 ${24 * FS}px ${MONO};letter-spacing:.1em;text-transform:uppercase;color:${pal.ink};opacity:0">${esc(txt)}</div>`); hooks.push(t => { n.style.opacity = t >= t0 + .1 && t < t1 + .3 ? .6 : 0; }); };
+    lab("Vegan Duniya", "left:44px;top:50px");
+    lab(SPEC.kicker || "Vegan fact", "right:44px;top:50px");
+    lab("veganduniya.com", "left:44px;bottom:50px");
+    lab(String(idx + 1).padStart(2, "0") + " / " + String(BEATS.length).padStart(2, "0"), "right:44px;bottom:50px");
+  }
+  if (idx > 0) {}
   if (b.type === "hook") {
     kicker(SPEC.kicker || "Vegan fact", t0 + .1, t1);
     const words = b.text.split(/\s+/).length;
@@ -441,7 +483,15 @@ BEATS.forEach((b, idx) => {
     to(tile2, t1 - .2, .3, { s: .2, o: 0 }, E.in);
     textBlock(b.headline, (PORTRAIT ? 100 : 88), PORTRAIT ? -40 : -30, t0 + .35, { end: t1, step: .1 });
     if (b.sub) {
-      const sub = textBlock(b.sub, PORTRAIT ? 44 : 40, PORTRAIT ? 330 : 290, t0 + 1.0, { end: t1, weight: 500, color: "var(--mute)", step: .05 });
+      const sub = textBlock(b.sub, PORTRAIT ? 44 : 40, PORTRAIT ? 330 : 290, t0 + 1.0, { end: t1, weight: 500, color: CUR.mute, step: .05 });
+    }
+    if (THEME.select) { // selection handles drawn around the headline, a cursor drags the corner
+      const bw = W * .9, bh = (PORTRAIT ? 330 : 290) * FS, hy = PORTRAIT ? -40 : -30;
+      const box = add(el(`<div class="abs" style="width:${bw}px;height:${bh}px;border:4px solid #3b82f6;background:rgba(59,130,246,.07)">${["0,0", "100,0", "0,100", "100,100"].map(c => { const [cx, cy] = c.split(","); return `<i style="position:absolute;left:${cx}%;top:${cy}%;width:26px;height:26px;margin:-13px 0 0 -13px;background:#fff;border:4px solid #3b82f6;border-radius:5px"></i>`; }).join("")}</div>`), { y: hy, o: 0, s: .94 });
+      to(box, t0 + .85, .3, { o: 1, s: 1 }, E.out5); to(box, t0 + 1.2, .6, { s: 1.045 }, E.inout); out(box, t1, .2);
+      const cur = add(el(`<div class="abs" id="cursor" style="z-index:5">${CURSOR}</div>`), { x: bw / 2 + 260, y: hy + bh / 2 + 420, o: 0 });
+      to(cur, t0 + .85, .01, { o: 1 }); to(cur, t0 + .85, .5, { x: bw / 2 + 6, y: hy + bh / 2 + 12 }, E.inout); to(cur, t0 + 1.35, .55, { x: bw / 2 + 30, y: hy + bh / 2 + 26 }, E.inout); out(cur, t1, .2);
+      cue(t0 + .9, "tick", .6);
     }
   }
   if (b.type === "stat") {
