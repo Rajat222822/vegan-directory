@@ -1,0 +1,18 @@
+{
+  "slug": "protein-possible",
+  "theme": "sunrise",
+  "kicker": "Vegan myth",
+  "cta": "Find vegan products from Indian brands",
+  "caption": "\"You can't get enough protein on a vegan diet.\" The Academy of Nutrition and Dietetics (2016) says appropriately planned vegan diets are healthful and nutritionally adequate. Our everyday kitchen already has the building blocks: dal, chana, rajma, soya chunks, tofu, tempeh, peanuts and whole grains. Keep it varied, and remember vitamin B12 (fortified foods or a supplement). Link in bio.",
+  "hashtags": ["veganindia", "vegan", "plantprotein", "dalchawal", "madeinindia"],
+  "sources": [
+    "Melina V, Craig W, Levin S (2016). Position of the Academy of Nutrition and Dietetics: Vegetarian Diets. J Acad Nutr Diet 116(12):1970-1980. doi:10.1016/j.jand.2016.09.025 (PMID 27886704), read at PubMed",
+    "Foods listed: our blog, src/content/blogs.ts 'Protein is easier than you think' (owner review of blog content still pending)"
+  ],
+  "beats": [
+    {"type": "hook", "text": "\"Vegan means not enough *protein*.\" True?", "seconds": 3.2},
+    {"type": "point", "icon": "leaf", "headline": "Dietitians say it *works*", "sub": "Planned well, vegan diets are nutritionally adequate. Academy of Nutrition and Dietetics, 2016.", "seconds": 4.4},
+    {"type": "list", "headline": "Your *kitchen* already has it", "items": ["Dal, chana, rajma", "Soya chunks, tofu, tempeh", "Peanuts and whole grains"], "seconds": 4.4},
+    {"type": "point", "icon": "leaf", "headline": "Keep it *varied*", "sub": "And do not forget vitamin B12.", "seconds": 3.4}
+  ]
+}
