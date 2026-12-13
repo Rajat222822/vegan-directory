@@ -391,6 +391,7 @@ const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
 // "*word*" -> green gradient italic
 const rich = s => esc(s).replace(/\*(.+?)\*/g, '<em class="sage" style="font-style:italic;padding-right:.08em">$1</em>');
 const BEATS = SPEC.beats;
+const PACE = SPEC.pace || 1; // >1 = slower word-by-word reveal
 let T = 0.2; const SCENE_AT = [];
 
 // per-scene colours (only the showreel theme changes these; other themes keep the CSS variables)
@@ -412,7 +413,7 @@ function textBlock(html, size, y, t0, o = {}) {
     if (tok.endsWith("*")) hi = false;
   });
   // re-join "<em>a b</em>" that was split: wrap every word already carries its own tags via rich() per word
-  const step = o.step || .09;
+  const step = (o.step || .09) * PACE;
     const M = THEME.motion;
   hooks.push(t => {
     spans.forEach((s, i) => {
