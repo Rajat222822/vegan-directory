@@ -1,0 +1,49 @@
+{
+  "slug": "leather-collage",
+  "theme": "collage",
+  "kicker": "Nobody tells you",
+  "cta": "Find vegan fashion from Indian brands",
+  "caption": "Every leather jacket, belt and bag starts as an animal's skin. And before it reaches the shop, it passes through a tannery. In 2023 a government oversight committee reported to India's National Green Tribunal that the Ganga at Kanpur is worse downstream than upstream, which it said indicates that tannery units and other wastes add to the pollution. It also reported that chromium waste dumped near Rania was only then being scientifically disposed of. Next time you pick something to wear, ask what it was made from. Vegan fashion from Indian brands is on our directory. Link in bio.",
+  "hashtags": [
+    "veganfashion",
+    "veganindia",
+    "crueltyfree",
+    "sustainablefashion",
+    "madeinindia"
+  ],
+  "sources": [
+    "Report of the Oversight Committee, NGT, U.P., Lucknow, in OA 985-986/2019 (Water pollution by tanneries at Jajmau, Kanpur), 2023 - read in full at greentribunal.gov.in: Ganga downstream of Kanpur worse than upstream, 'these units and other wastes add to the pollution'; scientific disposal of dumped chromium waste started, due May 2023",
+    "'Starts as an animal's skin' is the definition of leather; no figures are used",
+    "Final scene is advice, not a factual claim; no figures used"
+  ],
+  "beats": [
+    {
+      "type": "hook",
+      "text": "Your jacket started as someone's *skin*.",
+      "seconds": 5
+    },
+    {
+      "type": "point",
+      "headline": "The river *remembers*",
+      "sub": "A 2023 government committee found the Ganga at Kanpur is worse downstream, and said tannery units and other waste add to it.",
+      "seconds": 7.2
+    },
+    {
+      "type": "point",
+      "headline": "The waste *stayed*",
+      "sub": "Chromium waste dumped near Rania was only being disposed of in 2023.",
+      "seconds": 6
+    },
+    {
+      "type": "list",
+      "headline": "Next time, *ask*",
+      "items": [
+        "What is it *made of*?",
+        "Look for *vegan* labels",
+        "Back *Indian* makers"
+      ],
+      "seconds": 6.4
+    }
+  ],
+  "pace": 1.6
+}

@@ -190,6 +190,14 @@ const THEMES = {
     tileBg:"#fde047", tileR:.2, tileSh:"8px 8px 0 #111", tileBd:"5px solid #111", check:"#b6f23a",
     track:"#fff", fill:"#111", fillSh:"none", barR:"10px", barBd:"4px solid #111", ringCol:"#111", ringTrack:"#ddd",
     hw:800, cw:800, motion:"warp", stat:"bar", row:"flip", bgKind:"none", outroBg:"#fafafa", font:'"Inter Display","Inter",system-ui,sans-serif' },
+  // Collage (special): torn-paper sheets on bold flat colour, tape, halftone, stacked ghost sheets. Own drawing, no outside images.
+  collage: { reel:true, collage:true, dark:true, bg:"#1c1917", ink:"#161616", mute:"#44403c", acc:"#c2410c", acc2:"#161616",
+    gradT:"linear-gradient(100deg,#c2410c,#c2410c)", glows:["#000","#000","#000","#000"], glowO:0,
+    card:"#ffffff", cardBd:"3px solid #161616", cardSh:"6px 6px 0 #161616", cardR:8,
+    pillBg:"#fde047", pillInk:"#161616", pillSh:"5px 5px 0 #161616", pillBd:"3px solid #161616", pillR:"4px",
+    tileBg:"#fde047", tileR:.2, tileSh:"6px 6px 0 #161616", tileBd:"4px solid #161616", check:"#fde047",
+    track:"#fff", fill:"#c2410c", fillSh:"none", barR:"6px", barBd:"3px solid #161616", ringCol:"#c2410c", ringTrack:"#ddd",
+    hw:800, cw:800, motion:"slam", stat:"bar", row:"flip", bgKind:"none", outroBg:"#f4ecd8", font:'"Inter Display","Inter",system-ui,sans-serif' },
 };
 const THEME = Object.assign({}, THEMES[SPEC_THEME_NAME()] || THEMES.forest);
 if (SPEC_OVERRIDE("motion")) THEME.motion = SPEC_OVERRIDE("motion");
@@ -297,7 +305,7 @@ hooks.push(t => {
 });
 
 // ------------------------------------------------------------------ motion graphics: floating shapes + scene transitions (vary by theme)
-const DECO = { forest: "leaves", midnight: "plus", brutalist: "boxes", ocean: "bubbles", berry: "orbs", earth: "leaves", sunrise: "confetti", showreel: "none" }[SPEC.theme || "forest"];
+const DECO = { forest: "leaves", midnight: "plus", brutalist: "boxes", ocean: "bubbles", berry: "orbs", earth: "leaves", sunrise: "confetti", showreel: "none", collage: "none" }[SPEC.theme || "forest"];
 {
   let sd = 11; const rn = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
   const col = THEME.acc;
@@ -329,6 +337,7 @@ const TRANS = {
   earth: ["wipeUp", "#2b2118"],
   sunrise: ["slatsH", "linear-gradient(100deg,#dc2626,#f97316 60%,#eab308)"],
   showreel: ["none", "#111"],
+  collage: ["none", "#111"],
 }[SPEC.theme || "forest"];
 const TRTYPE = SPEC.transition || TRANS[0], TRCOL = TRANS[1];
 const trWrap = el(`<div style="position:absolute;inset:0;pointer-events:none;z-index:50;visibility:hidden"></div>`);
@@ -451,7 +460,14 @@ BEATS.forEach((b, idx) => {
       point: [{ bg: "#111111", ink: "#fafafa", mute: "#bdbdbd", acc: "linear-gradient(100deg,#b6f23a,#b6f23a)" }, { bg: "#6d28d9", ink: "#fff", mute: "#e5d9ff", acc: "linear-gradient(100deg,#fde047,#fde047)" }],
     };
     const pointN = BEATS.slice(0, idx).filter(x => x.type === "point").length;
-    const pal = b.type === "point" ? PALS.point[pointN % 2] : (PALS[b.type] || PALS.list);
+    if (THEME.collage) { // collage scenes: flat colour block + torn-paper sheets
+      const CP = { hook: "#ea580c", stat: "#0f3d2e", list: "#0f3d2e", point: ["#1c1917", "#0f3d2e", "#7c2d12"] };
+      const bgc = b.type === "point" ? CP.point[pointN % 3] : CP[b.type] || CP.list;
+      Object.assign(PALS, { hook: { bg: bgc, lab: "#fff" }, stat: { bg: bgc, lab: "#fff" }, list: { bg: bgc, lab: "#fff" } });
+      PALS.point = [{ bg: bgc, lab: "#fff" }, { bg: bgc, lab: "#fff" }];
+    }
+    const pal0 = b.type === "point" ? PALS.point[pointN % 2] : (PALS[b.type] || PALS.list);
+    const pal = THEME.collage ? Object.assign({}, pal0, { ink: "#161616", mute: "#44403c", acc: "linear-gradient(100deg,#c2410c,#c2410c)" }) : pal0;
     CUR.ink = pal.ink; CUR.mute = pal.mute; CUR.acc = pal.acc;
     const dirs = ["inset(0 100% 0 0)", "inset(100% 0 0 0)", "inset(0 0 0 100%)", "inset(0 0 100% 0)"];
     const bgd = el(`<div style="position:absolute;inset:0;background:${pal.bg};${pal.grid ? "background-image:linear-gradient(rgba(0,0,0,.07) 2px,transparent 2px),linear-gradient(90deg,rgba(0,0,0,.07) 2px,transparent 2px);background-size:120px 120px;" : ""}"></div>`);
@@ -463,11 +479,37 @@ BEATS.forEach((b, idx) => {
       bgd.style.clipPath = d0 === 0 ? `inset(0 ${k}% 0 0)` : d0 === 1 ? `inset(${k}% 0 0 0)` : d0 === 2 ? `inset(0 0 0 ${k}%)` : `inset(0 0 ${k}% 0)`;
     });
     const MONO = 'ui-monospace,"DejaVu Sans Mono",Menlo,monospace';
-    const lab = (txt, pos) => { const n = el(`<div style="position:absolute;${pos};font:600 ${24 * FS}px ${MONO};letter-spacing:.1em;text-transform:uppercase;color:${pal.ink};opacity:0">${esc(txt)}</div>`); hooks.push(t => { n.style.opacity = t >= t0 + .1 && t < t1 + .3 ? .6 : 0; }); };
+    const lab = (txt, pos) => { const n = el(`<div style="position:absolute;${pos};font:600 ${24 * FS}px ${MONO};letter-spacing:.1em;text-transform:uppercase;color:${pal.lab || pal.ink};opacity:0">${esc(txt)}</div>`); hooks.push(t => { n.style.opacity = t >= t0 + .1 && t < t1 + .3 ? .6 : 0; }); };
     lab("Vegan Duniya", "left:44px;top:50px");
     lab(SPEC.kicker || "Vegan fact", "right:44px;top:50px");
     lab("veganduniya.com", "left:44px;bottom:50px");
     lab(String(idx + 1).padStart(2, "0") + " / " + String(BEATS.length).padStart(2, "0"), "right:44px;bottom:50px");
+    if (THEME.collage) {
+      let sd = 7 + idx * 131; const rn = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+      const SW = W * .9, SH = (b.type === "hook" ? 1020 : 1290) * (PORTRAIT ? 1 : .5), sy = b.type === "hook" ? -40 : -50;
+      const NOISE = "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='2' seed='" + (idx + 2) + "'/><feColorMatrix values='0 0 0 0 .35  0 0 0 0 .28  0 0 0 0 .15  0 0 0 .22 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>\")";
+      const poly = (w, h) => { const P = [], n = 22, j = 12;
+        for (let i = 0; i <= n; i++) P.push([w * i / n, rn() * j]);
+        for (let i = 1; i <= 16; i++) P.push([w - rn() * 7, h * i / 16 * .98 + 6]);
+        for (let i = n; i >= 0; i--) P.push([w * i / n, h - rn() * j]);
+        for (let i = 15; i >= 1; i--) P.push([rn() * 7, h * i / 16 * .98 + 6]);
+        return "polygon(" + P.map(q => q[0].toFixed(1) + "px " + q[1].toFixed(1) + "px").join(",") + ")"; };
+      const sheet = (color, rot, dx, dy, op, tapes) => {
+        const wrap = add(el(`<div class="abs" style="width:${SW}px;height:${SH}px"></div>`), { x: dx, y: sy + dy, o: 0, s: 1, r: rot });
+        const sh = document.createElement("div"); sh.style.cssText = "position:absolute;inset:0;filter:drop-shadow(0 22px 26px rgba(0,0,0,.5))";
+        const pp = document.createElement("div"); pp.style.cssText = `position:absolute;inset:0;background:${NOISE},${color};clip-path:${poly(SW, SH)}`;
+        sh.appendChild(pp); wrap.node.appendChild(sh);
+        if (tapes) [[-70, -26, -8], [SW - 150, -22, 7]].forEach(([tx, ty, tr]) => { const tp = document.createElement("div"); tp.style.cssText = `position:absolute;left:${tx}px;top:${ty}px;width:210px;height:60px;background:rgba(253,224,71,.82);transform:rotate(${tr}deg);box-shadow:0 4px 10px rgba(0,0,0,.25)`; wrap.node.appendChild(tp); });
+        if (tapes) { const ht = document.createElement("div"); ht.style.cssText = `position:absolute;right:26px;bottom:34px;width:330px;height:330px;background:radial-gradient(circle,rgba(194,65,12,.55) 5px,transparent 5.6px) 0 0/26px 26px;clip-path:polygon(100% 0,100% 100%,0 100%);opacity:.8`; pp.appendChild(ht); }
+        return wrap; };
+      const rot = (idx % 2 ? 1 : -1) * (1.2 + rn() * 1.2);
+      if (b.type === "point") { // stack of peeking sheets behind the main one
+        const g1 = sheet("#d9cdb2", rot - 7, -110, 26, 1, false), g2 = sheet("#cdbf9f", rot + 8, 120, 40, 1, false);
+        [g1, g2].forEach((g, i) => { to(g, t0 + .02 + i * .04, .01, { o: 1 }); to(g, t0 + .02 + i * .04, .5, { r: g.base.r + (i ? -3 : 3) }, E.out5); out(g, t1 + .02, .25); });
+      }
+      const main = sheet(b.type === "list" ? "#f4ecd8" : "#f6efdc", rot, 0, 0, 1, true);
+      to(main, t0 - .04, 0, { o: 1, s: 1.28, r: rot + 9 }); to(main, t0 - .04, .5, { s: 1, r: rot }, E.back); out(main, t1 + .04, .26, { y: sy - 220, r: rot - 10 });
+    }
   }
   if (idx > 0) {}
   if (b.type === "hook") {
