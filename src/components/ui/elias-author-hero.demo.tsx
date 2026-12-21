@@ -10,8 +10,7 @@ import type { EliasProps } from '@/components/ui/elias-author-hero'
  *
  * Differences from the upstream demo:
  * - Fonts load through next/font (Inter 900, Figtree 300-600, IBM Plex Mono 400) instead of inline base64 @font-face.
- * - The portrait is not bundled. Pass `portrait` with a transparent cut-out (e.g. put one in /public) to show it;
- *   the hero renders fine without it.
+ * - The portrait is a transparent cut-out served from /public/images/elias-portrait.webp.
  *
  * Requires: motion, lucide-react
  */
@@ -107,6 +106,12 @@ export default function Demo() {
           headline: ['Stories and ideas', 'for a more thoughtful', 'tomorrow.'],
           description:
             'I write about human behavior, modern work, and the ideas that shape a better, more intentional life.'
+        }}
+        portrait={{
+          src: '/images/elias-portrait.webp',
+          width: 1125,
+          height: 1625,
+          alt: 'Portrait in a dark coat, black turtleneck and round glasses, looking off to the side'
         }}
         books={BOOKS}
         bookCard={{ href: '#books', open: 'Open', close: 'Close and show the next book', folio: '1' }}
